@@ -34,7 +34,7 @@ public class Lesson {
     @Column(name = "lesson")
     private String text;
 
-    /** The edition it came from, e.g. "2022". */
+    /** The year it came from, e.g. "2022". */
     @Size(max = 20)
     private String learnedIn;
 

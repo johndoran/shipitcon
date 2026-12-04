@@ -19,7 +19,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import java.time.Clock;
 import java.time.LocalDate;
 
-/** Editions: the home page picks one, each has a dashboard, and they're added and edited here. */
+/** Events: the home page picks one, each has a dashboard, and they're added and edited here. */
 @Controller
 public class EventController {
 
@@ -60,13 +60,15 @@ public class EventController {
         model.addAttribute("event", event);
         model.addAttribute("module", "dashboard");
         model.addAttribute("status", status.status(event));
+        model.addAttribute("outreach", status.outreach(event));
         return "events/dashboard";
     }
 
     @GetMapping("/events/new")
     public String newEvent(Model model) {
         Event event = new Event();
-        event.setName("ShipItCon " + LocalDate.now(clock).plusYears(1).getYear());
+        event.setCity("Dublin");
+        event.setName(Event.suggestedName("Dublin", LocalDate.now(clock).plusYears(1).getYear()));
         model.addAttribute("item", event);
         return "events/form";
     }
@@ -82,6 +84,7 @@ public class EventController {
 
     @PostMapping("/events/new")
     public String create(@Valid @ModelAttribute("item") Event item, BindingResult result, RedirectAttributes redirect) {
+        nameIfBlank(item);
         checkDates(item, result);
         if (result.hasErrors()) {
             return "events/form";
@@ -98,6 +101,7 @@ public class EventController {
         Event stored = events.get(eventId);
         model.addAttribute("event", stored);
         model.addAttribute("module", "dashboard");
+        nameIfBlank(item);
         checkDates(item, result);
         if (result.hasErrors()) {
             return "events/form";
@@ -114,6 +118,13 @@ public class EventController {
         repository.delete(event);
         redirect.addFlashAttribute("flash", "Deleted " + event.getName() + " and everything in it.");
         return "redirect:/events";
+    }
+
+    /** A blank name becomes "ShipItCon <city> <year>", so the form only needs the city and the date. */
+    private static void nameIfBlank(Event item) {
+        if ((item.getName() == null || item.getName().isBlank()) && item.getStartsOn() != null) {
+            item.setName(Event.suggestedName(item.getCity(), item.getYear()));
+        }
     }
 
     private static void checkDates(Event item, BindingResult result) {

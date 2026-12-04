@@ -52,4 +52,27 @@ class EventsTest {
     void withNoEditionsThereIsNothingToOpen() {
         assertThat(Events.current(List.of(), TODAY)).isEmpty();
     }
+
+    @Test
+    void eventsAreGroupedByTheYearTheyStartInLatestYearFirstByDateWithin() {
+        Event dublin = event("Dublin 2027", LocalDate.of(2027, 9, 3), null);
+        dublin.setCity("Dublin");
+        Event belfast = event("Belfast 2027", LocalDate.of(2027, 6, 10), null);
+        belfast.setCity("Belfast");
+        Event newYearsEve = event("Crosses the year", LocalDate.of(2026, 12, 31), LocalDate.of(2027, 1, 1));
+        Event next = event("Dublin 2028", LocalDate.of(2028, 9, 1), null);
+
+        var years = Events.byYear(List.of(dublin, next, belfast, newYearsEve));
+
+        assertThat(years.keySet()).containsExactly(2028, 2027, 2026);
+        assertThat(years.get(2027)).extracting(Event::getName).containsExactly("Belfast 2027", "Dublin 2027");
+        assertThat(years.get(2026)).extracting(Event::getName).containsExactly("Crosses the year");
+    }
+
+    @Test
+    void theSuggestedNameIsShipItConCityYear() {
+        assertThat(Event.suggestedName(" Belfast ", 2027)).isEqualTo("ShipItCon Belfast 2027");
+        assertThat(Event.suggestedName("", 2027)).isEqualTo("ShipItCon 2027");
+        assertThat(Event.suggestedName(null, 2027)).isEqualTo("ShipItCon 2027");
+    }
 }

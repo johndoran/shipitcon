@@ -10,7 +10,9 @@ public enum Area implements Labelled {
     SPONSORS("Sponsors"),
     REGISTRATION("Registration & tickets"),
     SWAG("Swag"),
-    MARKETING("Marketing");
+    MARKETING("Marketing"),
+    CHARITY("Charity & partners"),
+    RAFFLE("Raffle");
 
     private final String label;
 

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit ' + ${item.prize} : 'New raffle prize'">Prize</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/raffle'">
+    <h1 th:text="${item.id} ? 'Edit ' + ${item.prize} : 'New raffle prize'">Prize</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('prize', 'Prize', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('donor', 'From (sponsor, business)', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
+        <div th:replace="~{fragments :: textField('value', 'Worth (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('owner', 'Who of us is on it', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('followUpOn', 'Follow up by', 'date')}"></div>
+        <div th:replace="~{fragments :: textField('winner', 'Winner', 'text')}"></div>
+        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.prize})}"></form></th:block>
+</div>
+</body>
+</html>

@@ -29,22 +29,27 @@ public final class RunUp {
             new Milestone("Invite keynote speakers", Area.SPEAKERS, 210),
             new Milestone("Put tickets on sale", Area.REGISTRATION, 180),
             new Milestone("Book AV, catering and the photographer", Area.VENUE, 150),
+            new Milestone("Pick this year's charity and ask them to take part", Area.CHARITY, 150),
             new Milestone("Close the call for papers", Area.SPEAKERS, 120),
             new Milestone("Pick the talks and reply to every submitter", Area.SPEAKERS, 100),
             new Milestone("Book speaker travel and hotels", Area.SPEAKERS, 90),
+            new Milestone("Ask sponsors and local businesses for raffle prizes", Area.RAFFLE, 90),
             new Milestone("Publish the schedule", Area.SCHEDULE, 90),
             new Milestone("Book the speaker dinner and after-party venues", Area.VENUE, 75),
             new Milestone("Order swag: full range of T-shirt sizes, pens, big stickers, no year on it", Area.SWAG, 60),
             new Milestone("Get each sponsor's list of merch and leaflets", Area.SPONSORS, 45),
             new Milestone("Send speakers arrival details: where to check in, when to come, a contact number", Area.SPEAKERS, 30),
+            new Milestone("Chase promised raffle prizes and get them in hand", Area.RAFFLE, 21),
             new Milestone("Recruit volunteers, including one to look after speakers", Area.REGISTRATION, 21),
             new Milestone("Print speaker thank-you cards", Area.SPEAKERS, 21),
             new Milestone("Send badges to print, with plenty of blank cards", Area.REGISTRATION, 14),
             new Milestone("Circulate who registered since badges went to print", Area.REGISTRATION, 7),
             new Milestone("Give the photographer a shot list, including the group speaker shot", Area.GENERAL, 7),
+            new Milestone("Print raffle tickets and get a float and a bucket", Area.RAFFLE, 7),
             new Milestone("Pack spare Mac display adapters", Area.SCHEDULE, 3),
             new Milestone("Run sheet for the day", Area.GENERAL, 0),
-            new Milestone("Thank the speakers and settle supplier invoices", Area.GENERAL, -3)
+            new Milestone("Thank the speakers and settle supplier invoices", Area.GENERAL, -3),
+            new Milestone("Send the charity what we raised, and thank the raffle donors", Area.CHARITY, -14)
     );
 
     private RunUp() {

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="'ShipItCon ' + ${year}">ShipItCon 2027</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1 th:text="'ShipItCon ' + ${year}">ShipItCon 2027</h1>
+            <p class="muted" th:text="${columns.size()} == 1 ? 'One event this year.' : ${columns.size()} + ' events this year, side by side.'">2 events</p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{/events/new}">+ Another event this year</a>
+    </div>
+    <section class="tiles">
+        <div class="tile" th:classappend="${net.signum() < 0} ? 'tile-warn'">
+            <span class="tile-label">Year's budget</span>
+            <span class="tile-value" th:text="${@fmt.eur(net)}">€4,000</span>
+            <span class="tile-note" th:text="${@fmt.eur(income)} + ' in · ' + ${@fmt.eur(expectedCost)} + ' out'">in · out</span>
+        </div>
+    </section>
+    <section class="card">
+        <table class="data-table year-table">
+            <thead>
+            <tr><th scope="col"></th>
+                <th scope="col" th:each="c : ${columns}"><a th:href="@{/events/{id}(id=${c.event.id})}" th:text="${c.event.name}">ShipItCon Dublin 2027</a></th></tr>
+            </thead>
+            <tbody>
+            <tr><th scope="row">Date</th><td th:each="c : ${columns}" th:text="${@fmt.day(c.event.startsOn)}">Fri 3 Sep 2027</td></tr>
+            <tr><th scope="row">City</th><td th:each="c : ${columns}" th:text="${c.event.city}">Dublin</td></tr>
+            <tr><th scope="row">Main venue</th><td th:each="c : ${columns}" th:text="${c.venue} ?: 'None on the list yet'">Harbour Hall</td></tr>
+            <tr><th scope="row">Days to go</th><td th:each="c : ${columns}" th:text="${c.status.daysToGo() >= 0} ? ${c.status.daysToGo()} : 'Done'">273</td></tr>
+            <tr><th scope="row">Run-up</th><td th:each="c : ${columns}" th:classappend="${!c.status.overdue().isEmpty()} ? 'cell-warn'"
+                    th:text="${c.status.overdue().size()} + ' overdue · ' + ${c.status.tasksOpen()} + ' open'">1 overdue</td></tr>
+            <tr><th scope="row">Speakers</th><td th:each="c : ${columns}"
+                    th:text="${c.status.speakersConfirmed()} + ' confirmed' + (${c.status.speakerTarget()} != null ? ' of ' + ${c.status.speakerTarget()} : '')">2 of 10</td></tr>
+            <tr><th scope="row">Registered</th><td th:each="c : ${columns}"
+                    th:text="${c.status.attendees()} + (${c.status.capacity()} != null ? ' of ' + ${c.status.capacity()} : '')">8 of 400</td></tr>
+            <tr><th scope="row">Budget</th><td th:each="c : ${columns}" th:classappend="${c.status.budget().net().signum() < 0} ? 'cell-warn'"
+                    th:text="${@fmt.eur(c.status.budget().net())}">−€17,747</td></tr>
+            <tr><th scope="row">Schedule problems</th><td th:each="c : ${columns}" th:classappend="${c.status.scheduleProblems() > 0} ? 'cell-warn'"
+                    th:text="${c.status.scheduleProblems()}">2</td></tr>
+            </tbody>
+        </table>
+    </section>
+    <p class="muted">Each event keeps its own speakers, sponsors and budget. A sponsor or speaker at both goes on each event, and the year's budget adds them up.</p>
+</div>
+</body>
+</html>

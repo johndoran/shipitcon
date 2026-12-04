@@ -1,13 +1,14 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/default}">
-<head><title th:text="${event != null} ? 'Edit ' + ${event.name} : 'New edition'">Edition</title></head>
+<head><title th:text="${event != null} ? 'Edit ' + ${event.name} : 'New event'">Event</title></head>
 <body>
 <div layout:fragment="content">
-    <h1 th:text="${event != null} ? 'Edit ' + ${event.name} : 'New edition'">New edition</h1>
+    <h1 th:text="${event != null} ? 'Edit ' + ${event.name} : 'New event'">New event</h1>
+    <p class="muted" th:if="${event == null}">One ShipItCon in one city. For Belfast and Dublin in the same year, add each as its own event.</p>
     <form th:action="${event != null} ? @{/events/{id}/edit(id=${event.id})} : @{/events/new}" th:object="${item}" method="post" class="form-grid">
-        <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
         <div th:replace="~{fragments :: textField('city', 'City', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('name', 'Name (blank for “ShipItCon City Year”)', 'text')}"></div>
         <div th:replace="~{fragments :: textField('startsOn', 'First day', 'date')}"></div>
         <div th:replace="~{fragments :: textField('endsOn', 'Last day (blank for one day)', 'date')}"></div>
         <div th:replace="~{fragments :: textField('capacity', 'Capacity (people)', 'number')}"></div>
@@ -18,8 +19,8 @@
         <div th:replace="~{fragments :: formActions(${event != null} ? '/events/' + ${event.id} : '/events')}"></div>
     </form>
     <div th:if="${event != null}" class="danger-zone">
-        <h2>Delete this edition</h2>
-        <p class="muted">Deletes its tasks, venues and suppliers, speakers, schedule, budget, sponsors and registrations. Swag stock and lessons are kept.</p>
+        <h2>Delete this event</h2>
+        <p class="muted">Deletes its tasks, venues and suppliers, speakers, schedule, budget, sponsors, partners, raffle prizes and registrations. Swag stock and lessons are kept.</p>
         <form th:replace="~{fragments :: deleteForm('/events/' + ${event.id} + '/delete', ${event.name})}"></form>
     </div>
 </div>

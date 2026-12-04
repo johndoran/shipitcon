@@ -11,15 +11,19 @@
 <body>
 <header class="topbar">
     <a class="brand" th:href="@{/}"><span aria-hidden="true">🚀</span> ShipItCon HQ</a>
-    <details class="switcher" th:if="${allEvents != null and !allEvents.isEmpty()}">
-        <summary th:text="${event != null and event.id != null} ? ${event.name} : 'Editions'">Editions</summary>
+    <details class="switcher" th:if="${eventsByYear != null and !eventsByYear.isEmpty()}">
+        <summary th:text="${event != null and event.id != null} ? ${event.name} : (${year != null} ? 'ShipItCon ' + ${year} : 'Events')">Events</summary>
         <ul>
-            <li th:each="e : ${allEvents}"><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}">ShipItCon 2027</a></li>
-            <li class="switcher-all"><a th:href="@{/events}">All editions</a></li>
-            <li><a th:href="@{/events/new}">+ New edition</a></li>
+            <th:block th:each="y : ${eventsByYear}">
+                <li class="switcher-year"><a th:href="@{/years/{y}(y=${y.key})}" th:text="${y.key}">2027</a></li>
+                <li th:each="e : ${y.value}"><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}">ShipItCon Dublin 2027</a></li>
+            </th:block>
+            <li class="switcher-all"><a th:href="@{/events}">All events</a></li>
+            <li><a th:href="@{/events/new}">+ New event</a></li>
         </ul>
     </details>
     <div class="topbar-person" th:if="${personName != null}">
+        <a th:href="@{/team}" th:classappend="${module == 'team'} ? 'active'">Team</a>
         <span th:text="${personName}">John</span>
         <form th:action="@{/logout}" method="post"><button type="submit" class="link-button">Sign out</button></form>
     </div>
@@ -29,9 +33,12 @@
          th:with="base='/events/' + ${event.id}">
         <a th:href="@{${base}}" th:classappend="${module == 'dashboard'} ? 'active'"
            th:attr="aria-current=${module == 'dashboard'} ? 'page'">Dashboard</a>
+        <a th:href="@{${base} + '/timeline'}" th:classappend="${module == 'timeline'} ? 'active'"
+           th:attr="aria-current=${module == 'timeline'} ? 'page'">Timeline</a>
         <a th:each="s : ${ {
                 {'tasks', 'Run-up'}, {'suppliers', 'Venue & suppliers'}, {'speakers', 'Speakers'},
                 {'schedule', 'Schedule'}, {'budget', 'Budget'}, {'sponsors', 'Sponsors'},
+                {'partners', 'Charity & partners'}, {'raffle', 'Raffle'},
                 {'attendees', 'Registration'}, {'swag', 'Swag stock'}, {'lessons', 'Lessons'} } }"
            th:href="@{${base} + '/' + ${s[0]}}" th:text="${s[1]}"
            th:classappend="${module == s[0]} ? 'active'"

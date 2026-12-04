@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Raffle</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/raffle', o=${outreach}">
+    <div class="page-head">
+        <div>
+            <h1>Raffle</h1>
+            <p class="muted" th:text="${o.prizesInHand()} + ' in hand · ' + ${o.prizesPromised()} + ' promised · worth ' + ${@fmt.eur(o.prizeValue())}">totals</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Prize</a>
+    </div>
+    <p class="empty-state" th:if="${items.isEmpty()}">No prizes yet. Sponsors are the first to ask; local businesses next. Give each a follow-up date and it shows on the Timeline.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Prize</th><th>From</th><th>Status</th><th class="num">Worth</th><th>Who's on it</th><th>Follow up</th><th>Winner</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${items}" th:classappend="${r.status.name() == 'DECLINED'} ? 'row-done'">
+            <td><a th:href="@{${base} + '/' + ${r.id}}" th:text="${r.prize}">Noise-cancelling headphones</a></td>
+            <td th:text="${r.donor} ?: '—'">Example Cloud</td>
+            <td><span class="badge" th:classappend="${r.status.name() == 'RECEIVED'} ? 'badge-good' : (${r.status.name() == 'PROMISED'} ? 'badge-info' : 'badge-neutral')" th:text="${r.status.label()}">In hand</span></td>
+            <td class="num" th:text="${@fmt.eur(r.value)}">€300</td>
+            <td th:text="${r.owner} ?: '—'">EA</td>
+            <td th:classappend="${r.isDueForChase(today)} ? 'cell-warn'" th:text="${r.isSettled()} ? '—' : ${@fmt.day(r.followUpOn)}">Fri 3 Sep</td>
+            <td th:text="${r.winner} ?: '—'">—</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

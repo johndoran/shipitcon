@@ -1,28 +1,23 @@
 package com.shipitcon.controller;
 
-import com.shipitcon.config.SecurityConfig.LocalLogins;
-import org.springframework.beans.factory.ObjectProvider;
-import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
+import com.shipitcon.team.Team;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
-/** Sign-in: a Google button when Google is set up, a username and password when local logins are. */
+/** Sign-in with a username and password. Says so when there's nobody to sign in as yet. */
 @Controller
 public class LoginController {
 
-    private final ObjectProvider<ClientRegistrationRepository> google;
-    private final LocalLogins localLogins;
+    private final Team team;
 
-    public LoginController(ObjectProvider<ClientRegistrationRepository> google, LocalLogins localLogins) {
-        this.google = google;
-        this.localLogins = localLogins;
+    public LoginController(Team team) {
+        this.team = team;
     }
 
     @GetMapping("/login")
     public String login(Model model) {
-        model.addAttribute("googleOn", google.getIfAvailable() != null);
-        model.addAttribute("localOn", localLogins.enabled());
+        model.addAttribute("nobodyYet", team.isEmpty());
         return "login";
     }
 }

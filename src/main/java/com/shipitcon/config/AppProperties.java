@@ -5,10 +5,9 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 /**
  * Everything under {@code app.}.
  *
- * @param people        Google accounts allowed in, comma-separated emails ({@code SHIPITCON_PEOPLE})
- * @param localUsers    local only: usernames that sign in with {@code localPassword} ({@code LOCAL_USERS})
- * @param localPassword local only: their shared password ({@code LOCAL_PASSWORD})
+ * @param adminUsername the first organiser's username, used only while there are none ({@code ADMIN_USERNAME})
+ * @param adminPassword their password ({@code ADMIN_PASSWORD})
  */
 @ConfigurationProperties("app")
-public record AppProperties(String people, String localUsers, String localPassword) {
+public record AppProperties(String adminUsername, String adminPassword) {
 }

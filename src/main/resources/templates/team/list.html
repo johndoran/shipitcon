@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Team</title></head>
+<body>
+<div layout:fragment="content">
+    <h1>Team</h1>
+    <p class="muted">Everyone here can sign in and change anything, including each other's passwords.</p>
+    <p class="alert" role="alert" th:if="${problem}" th:text="${problem}">Problem</p>
+    <section class="card">
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Username</th><th>New password</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${people}">
+                <td th:text="${p.displayName}">John</td>
+                <td th:text="${p.username}">john</td>
+                <td>
+                    <form th:action="@{/team/{id}/password(id=${p.id})}" method="post" class="inline-form">
+                        <label class="visually-hidden" th:for="'pw-' + ${p.id}" th:text="'New password for ' + ${p.displayName}">New password</label>
+                        <input th:id="'pw-' + ${p.id}" name="password" type="password" autocomplete="new-password" required
+                               th:attr="minlength=${minPassword}">
+                        <button type="submit" class="btn btn-secondary btn-sm">Set</button>
+                    </form>
+                </td>
+                <td>
+                    <span class="muted" th:if="${p.username == me}">You</span>
+                    <form th:unless="${p.username == me}" th:action="@{/team/{id}/delete(id=${p.id})}" method="post"
+                          th:attr="data-confirm='Remove ' + ${p.displayName} + '? They won\'t be able to sign in.'">
+                        <button type="submit" class="btn btn-danger btn-sm">Remove</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+    <section class="card">
+        <h2>Add someone</h2>
+        <form th:action="@{/team}" method="post" class="form-grid">
+            <div class="field"><label for="username">Username</label><input id="username" name="username" required autocapitalize="none" autocomplete="off"></div>
+            <div class="field"><label for="displayName">Name</label><input id="displayName" name="displayName"></div>
+            <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required th:attr="minlength=${minPassword}">
+                <small class="muted" th:text="'At least ' + ${minPassword} + ' characters.'">At least 10 characters.</small></div>
+            <div class="form-actions"><button type="submit" class="btn btn-primary">Add</button></div>
+        </form>
+    </section>
+</div>
+</body>
+</html>

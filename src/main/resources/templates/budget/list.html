@@ -21,7 +21,7 @@
     <details class="explain">
         <summary>How these are worked out</summary>
         <p>A cost is <strong>expected</strong> at what we've committed to, else what it was quoted at, and never less than what's been paid.
-            <strong>Income</strong> is sponsors who've said yes (agreed, invoiced or paid) plus paid tickets at the edition's ticket price
+            <strong>Income</strong> is sponsors who've said yes (agreed, invoiced or paid) plus paid tickets at the event's ticket price
             (<span th:text="${@fmt.eur(event.ticketPrice)}">€50</span> × <span th:text="${b.paidTickets()}">300</span> on Registration).
             Sponsors still at prospect or contacted are the <strong>pipeline</strong>: shown, never counted.</p>
     </details>

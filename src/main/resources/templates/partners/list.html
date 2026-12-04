@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Charity &amp; partners</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/partners', o=${outreach}">
+    <div class="page-head">
+        <div>
+            <h1>Charity &amp; partners</h1>
+            <p class="muted" th:text="${o.partnersAgreed()} + ' agreed · ' + ${o.partnersAsking()} + ' still asking · ' + ${@fmt.eur(o.raised())} + ' raised for charity'">totals</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Partner</a>
+    </div>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nobody yet. Add the charity we're raising money for, then community groups and media worth asking. Give each a follow-up date and it shows on the Timeline.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Partner</th><th>Kind</th><th>Status</th><th>What they'll do</th><th>Who's on it</th><th>Follow up</th><th class="num">Raised</th></tr></thead>
+        <tbody>
+        <tr th:each="p : ${items}" th:classappend="${p.status.name() == 'DECLINED'} ? 'row-done'">
+            <td><a th:href="@{${base} + '/' + ${p.id}}" th:text="${p.name}">Focus Ireland</a>
+                <span class="muted block" th:if="${p.contactName}" th:text="${p.contactName}">contact</span></td>
+            <td th:text="${p.kind.label()}">Charity</td>
+            <td><span class="badge" th:classappend="${p.status.name() == 'AGREED'} ? 'badge-good' : 'badge-neutral'" th:text="${p.status.label()}">Agreed</span></td>
+            <td class="notes" th:text="${p.involvement} ?: '—'">Stand</td>
+            <td th:text="${p.owner} ?: '—'">Tom</td>
+            <td th:classappend="${p.isDueForChase(today)} ? 'cell-warn'" th:text="${p.isSettled()} ? '—' : ${@fmt.day(p.followUpOn)}">Fri 3 Sep</td>
+            <td class="num" th:text="${@fmt.eur(p.raised)}">€1,200</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

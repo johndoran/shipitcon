@@ -1,25 +1,31 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/default}">
-<head><title>Editions</title></head>
+<head><title>Events</title></head>
 <body>
 <div layout:fragment="content">
     <div class="page-head">
-        <h1>Editions</h1>
-        <a class="btn btn-primary" th:href="@{/events/new}">+ New edition</a>
+        <div>
+            <h1>Events</h1>
+            <p class="muted">One per city and date. A year can have several: ShipItCon Belfast 2027 and ShipItCon Dublin 2027.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{/events/new}">+ New event</a>
     </div>
-    <p class="empty-state" th:if="${allEvents.isEmpty()}">No editions yet. Add the next ShipItCon to get started.</p>
-    <table class="data-table" th:unless="${allEvents.isEmpty()}">
-        <thead><tr><th>Edition</th><th>Date</th><th>City</th><th>Capacity</th></tr></thead>
-        <tbody>
-        <tr th:each="e : ${allEvents}">
-            <td><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}">ShipItCon 2027</a></td>
-            <td th:text="${@fmt.day(e.startsOn)}">Fri 3 Sep 2027</td>
-            <td th:text="${e.city} ?: '—'">Dublin</td>
-            <td th:text="${e.capacity} ?: '—'">400</td>
-        </tr>
-        </tbody>
-    </table>
+    <p class="empty-state" th:if="${eventsByYear.isEmpty()}">No events yet. Add the next ShipItCon to get started.</p>
+    <section class="card" th:each="y : ${eventsByYear}">
+        <h2><a th:href="@{/years/{y}(y=${y.key})}" th:text="${y.key}">2027</a></h2>
+        <table class="data-table">
+            <thead><tr><th>Event</th><th>Date</th><th>City</th><th class="num">Capacity</th></tr></thead>
+            <tbody>
+            <tr th:each="e : ${y.value}">
+                <td><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.name}">ShipItCon Dublin 2027</a></td>
+                <td th:text="${@fmt.day(e.startsOn)}">Fri 3 Sep 2027</td>
+                <td th:text="${e.city}">Dublin</td>
+                <td class="num" th:text="${e.capacity} ?: '—'">400</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
 </div>
 </body>
 </html>

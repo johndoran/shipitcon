@@ -35,5 +35,8 @@ class ViewHelpersTest {
     @org.junit.jupiter.api.Test
     void daysAreWrittenTheSameEverywhere() {
         assertThat(fmt.day(LocalDate.of(2027, 9, 3))).isEqualTo("Fri 3 Sep 2027");
+        assertThat(fmt.shortDay(LocalDate.of(2027, 9, 3))).isEqualTo("Fri 3");
+        assertThat(fmt.month(java.time.YearMonth.of(2027, 9))).isEqualTo("September 2027");
+        assertThat(fmt.month(null)).isEqualTo("—");
     }
 }

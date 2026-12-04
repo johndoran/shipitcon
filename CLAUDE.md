@@ -1,6 +1,13 @@
 # CLAUDE.md
 
-ShipItCon HQ is the event-management app for ShipItCon, Phorest's engineering conference. It covers the run-up plan, venue and suppliers, speakers, schedule, budget, sponsors, registration, swag and lessons learned. Its users are John, his EA and Tom, behind a Google allow-list. `README.md` covers running it and its configuration.
+ShipItCon HQ is the event-management app for ShipItCon, Phorest's engineering conference. It covers the run-up plan, venue and suppliers, speakers, schedule, budget, sponsors, charity and community partners, the raffle, registration, swag and lessons learned, plus a timeline of everything dated. Its users are John, his EA and Tom, signing in with a username and password. `README.md` covers running it and its configuration.
+
+## Data model
+
+- **`event` is one ShipItCon in one city on one date** ("ShipItCon Belfast 2027"). A year can have several. `city` is required; a blank name becomes `Event.suggestedName` ("ShipItCon <city> <year>").
+- **There is no year table.** The year is `startsOn`'s year (`Event.getYear()`); `Events.byYear` groups by it and `/years/{year}` (`YearController`) shows a year's events side by side, budget summed. Add a year table only when something has to be *stored* per year (a year-wide sponsor deal, say). Until then a sponsor or speaker at two events is a row on each.
+- Several venues per event are `supplier` rows with category `VENUE` (and dinner/after-party categories).
+- Rows that belong to an event implement `EventScoped` and cascade-delete with it. `swag_item` and `lesson` belong to no event.
 
 ## Stack
 
@@ -8,23 +15,25 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
 
 - Java 21, Spring Boot 3.5, Gradle.
 - Thymeleaf with the layout dialect, server-rendered. Scripts only add to the page; every form works without JavaScript.
-- Spring Security: Google OIDC (`GoogleSignInConfig`, on only when both keys are set) behind `PeopleAllowList`, plus form login for local dev (`LOCAL_USERS`).
+- Spring Security form login against the `organiser` table (`team/`: `OrganiserUserDetailsService`, bcrypt hashes). `FirstOrganiser` creates the first one from `ADMIN_USERNAME`/`ADMIN_PASSWORD` only while there are none. Any organiser can add people, set anyone's password and remove anyone but themselves (`Team`, rules in `TeamRules`); there are no roles, on purpose. Google sign-in was removed: it's three people, and the setup wasn't worth it.
 - JPA with `ddl-auto: validate`. Liquibase SQL changesets own the schema.
 - H2 in MySQL mode by default. MySQL when `DB_URL` is set or a Heroku add-on URL is present (`HerokuDatabaseUrl`).
-- Nothing is loaded from another host. The CSP is `'self'`, and the only addition is that forms may post to `accounts.google.com`.
+- Nothing is loaded from another host. The CSP is `'self'`.
 
 ## Shape of the code
 
 - `domain/`: the enums for statuses, categories, tiers and areas. Each implements `Labelled`, and templates call `.label()`.
-- `entity/`: one per table. Rows that belong to one edition implement `EventScoped`. `SwagItem` and `Lesson` are global, because stock and lessons carry over between editions.
+- `entity/`: one per table. Rows that belong to one event implement `EventScoped`. `SwagItem` and `Lesson` are global, because stock and lessons carry over between events.
 - `service/`: the pure rules, each with a parameterised test. Keep logic here, not in controllers or templates.
-  - `RunUp`: the milestone plan, in days before the event. Adding it to an edition is idempotent, matched by title.
+  - `RunUp`: the milestone plan, in days before the event. Adding it to an event is idempotent, matched by title.
   - `BudgetSummary`: expected cost per line is committed, else quoted, never below paid. Sponsor income counts only agreed, invoiced and paid sponsors; prospects and contacted ones are pipeline. Ticket income is paid tickets × ticket price.
   - `ScheduleCheck`: flags a slot that ends before it starts, two slots overlapping in a room (a blank room is "Main stage"), the same speaker double-booked, and an unconfirmed speaker on a talk, keynote or panel. Slots that only touch are fine.
-  - `EventStatus`: everything the dashboard shows.
+  - `Outreach`: partners and raffle prizes. Charities agreed, prize value (promised and in hand only), and **to chase**: not settled, with a follow-up date of today or earlier. "Settled" is `OutreachStatus.settled()` (agreed, declined) and `PrizeStatus.settled()` (in hand, declined).
+  - `Timeline`: every dated thing on an event (tasks by due date, partners and prizes by follow-up date, the event's own first and last day), sorted by date. **Late** means not done and before today; undated things are counted, not shown. `months()` groups the entries and places the today line.
+  - `EventStatus`: everything else the dashboard shows.
 - `controller/`:
   - `CrudController` / `ScopedCrudController` give each module list, new, edit and delete under `/events/{eventId}/<module>`.
-  - **Every `event` and `item` handler parameter is `@ModelAttribute(binding = false)`.** Without that, request parameters and the `{id}` path variable bind onto the edition, and a POSTed `id=` could move a row to another edition. `AppTest` pins this; keep it when adding a module.
+  - **Every `event` and `item` handler parameter is `@ModelAttribute(binding = false)`.** Without that, request parameters and the `{id}` path variable bind onto the event, and a POSTed `id=` could move a row to another event. `AppTest` pins this; keep it when adding a module.
   - The InitBinder also disallows `id` and `event`.
 - `templates/fragments.html`: the form-field fragments. Don't name a fragment after an HTML tag (`input`, `select`); Thymeleaf reads that as a markup selector.
 
@@ -36,3 +45,5 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
 - New schema goes in a new changeset. Never edit an applied one. SQL must run on both H2 (MySQL mode) and MySQL.
 - `DataSeeder` (local profile) seeds every module, so new UI should get seed data too.
 - Data from Notion pages about people stays out of this repo. The lessons in changeset 002 are from the ShipItCon 2022 retro notes.
+- Wording: an event is "an event", never "an edition".
+- Later: a Tito integration (ticket set-up and sales per event) is wanted but not started.

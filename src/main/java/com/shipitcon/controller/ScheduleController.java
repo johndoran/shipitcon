@@ -72,11 +72,11 @@ public class ScheduleController extends ScopedCrudController<ScheduleSlot> {
             try {
                 Speaker speaker = speakers.findByIdAndEventId(Long.parseLong(speakerId), event.getId()).orElse(null);
                 if (speaker == null) {
-                    result.rejectValue("speaker", "speaker.unknown", "Pick one of this edition's speakers.");
+                    result.rejectValue("speaker", "speaker.unknown", "Pick one of this event's speakers.");
                 }
                 slot.setSpeaker(speaker);
             } catch (NumberFormatException e) {
-                result.rejectValue("speaker", "speaker.unknown", "Pick one of this edition's speakers.");
+                result.rejectValue("speaker", "speaker.unknown", "Pick one of this event's speakers.");
             }
         }
         if (slot.getStartsAt() != null && slot.getEndsAt() != null && !slot.getEndsAt().isAfter(slot.getStartsAt())) {

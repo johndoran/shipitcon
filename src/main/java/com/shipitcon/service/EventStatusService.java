@@ -4,6 +4,8 @@ import com.shipitcon.entity.Event;
 import com.shipitcon.repository.AttendeeRepository;
 import com.shipitcon.repository.BudgetLineRepository;
 import com.shipitcon.repository.LessonRepository;
+import com.shipitcon.repository.PartnerRepository;
+import com.shipitcon.repository.RafflePrizeRepository;
 import com.shipitcon.repository.ScheduleSlotRepository;
 import com.shipitcon.repository.SpeakerRepository;
 import com.shipitcon.repository.SponsorRepository;
@@ -28,11 +30,14 @@ public class EventStatusService {
     private final ScheduleSlotRepository slots;
     private final SwagItemRepository swag;
     private final LessonRepository lessons;
+    private final PartnerRepository partners;
+    private final RafflePrizeRepository prizes;
     private final Clock clock;
 
     public EventStatusService(TaskRepository tasks, SpeakerRepository speakers, AttendeeRepository attendees,
                               BudgetLineRepository budget, SponsorRepository sponsors, ScheduleSlotRepository slots,
-                              SwagItemRepository swag, LessonRepository lessons, Clock clock) {
+                              SwagItemRepository swag, LessonRepository lessons, PartnerRepository partners,
+                              RafflePrizeRepository prizes, Clock clock) {
         this.tasks = tasks;
         this.speakers = speakers;
         this.attendees = attendees;
@@ -41,6 +46,8 @@ public class EventStatusService {
         this.slots = slots;
         this.swag = swag;
         this.lessons = lessons;
+        this.partners = partners;
+        this.prizes = prizes;
         this.clock = clock;
     }
 
@@ -50,6 +57,12 @@ public class EventStatusService {
                 sponsors.findByEventId(event.getId(), Sort.unsorted()),
                 attendees.findByEventId(event.getId(), Sort.unsorted()),
                 event.getTicketPrice());
+    }
+
+    @Transactional(readOnly = true)
+    public Outreach outreach(Event event) {
+        return Outreach.of(partners.findByEventId(event.getId(), Sort.unsorted()),
+                prizes.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock));
     }
 
     @Transactional(readOnly = true)

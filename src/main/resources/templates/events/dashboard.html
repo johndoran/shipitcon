@@ -11,7 +11,7 @@
                 <span th:text="${@fmt.day(event.startsOn)}">Fri 3 Sep 2027</span><span th:if="${event.endsOn}" th:text="' to ' + ${@fmt.day(event.endsOn)}"></span><span th:if="${event.city}" th:text="' · ' + ${event.city}"></span><span th:if="${event.theme}" th:text="' · ' + ${event.theme}"></span>
             </p>
         </div>
-        <a class="btn btn-secondary" th:href="@{${base} + '/edit'}">Edit edition</a>
+        <a class="btn btn-secondary" th:href="@{${base} + '/edit'}">Edit event</a>
     </div>
 
     <p class="countdown" th:if="${s.daysToGo() > 0}"><strong th:text="${s.daysToGo()}">120</strong> days to go</p>
@@ -38,6 +38,11 @@
             <span class="tile-label">Registered</span>
             <span class="tile-value"><span th:text="${s.attendees()}">210</span><small th:if="${s.capacity()}" th:text="' / ' + ${s.capacity()}"> / 400</small></span>
             <span class="tile-note" th:text="${s.badgesToWrite()} + ' badges not printed'">12 badges not printed</span>
+        </a>
+        <a class="tile" th:href="@{${base} + '/raffle'}" th:with="o=${outreach}" th:classappend="${!o.toChase().isEmpty()} ? 'tile-warn'">
+            <span class="tile-label">Charity &amp; raffle</span>
+            <span class="tile-value"><span th:text="${o.prizesInHand() + o.prizesPromised()}">6</span><small> prizes</small></span>
+            <span class="tile-note" th:text="${o.prizesInHand()} + ' in hand · ' + ${o.charitiesAgreed()} + (${o.charitiesAgreed()} == 1 ? ' charity' : ' charities') + ' agreed'">3 in hand</span>
         </a>
     </div>
 
@@ -70,6 +75,8 @@
     <section class="card">
         <h2>Worth a look</h2>
         <ul class="checklist">
+            <li th:classappend="${!outreach.toChase().isEmpty()} ? 'warn'">
+                <a th:href="@{${base} + '/timeline'}" th:text="'Partners and raffle prizes to chase: ' + ${outreach.toChase().size()}">chase</a></li>
             <li th:classappend="${s.travelOutstanding() > 0} ? 'warn'">
                 <a th:href="@{${base} + '/speakers'}" th:text="'Confirmed speakers with travel or hotel to book: ' + ${s.travelOutstanding()}">travel</a></li>
             <li th:classappend="${s.scheduleProblems() > 0} ? 'warn'">

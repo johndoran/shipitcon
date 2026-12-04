@@ -18,7 +18,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrlPattern;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-/** Signed out, everything but sign-in and the static files sends you to sign in. No Google, no local logins here. */
+/** Signed out, everything but sign-in and the static files sends you to sign in. */
 @SpringBootTest
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
@@ -28,7 +28,7 @@ class AccessTest {
 
     @Test
     void pagesNeedSignIn() throws Exception {
-        for (String url : new String[]{"/", "/events", "/events/1", "/events/1/tasks", "/events/1/lessons"}) {
+        for (String url : new String[]{"/", "/events", "/events/1", "/events/1/tasks", "/events/1/lessons", "/events/1/timeline", "/years/2027", "/team"}) {
             mvc.perform(get(url)).andExpect(redirectedUrlPattern("**/login"));
         }
     }
@@ -41,10 +41,10 @@ class AccessTest {
     }
 
     @Test
-    void theSignInPageSaysWhenNothingIsSetUp() throws Exception {
+    void theSignInPageHasAUsernameAndPasswordAndTheCsp() throws Exception {
         mvc.perform(get("/login")).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Sign-in isn't set up yet")))
-                .andExpect(content().string(not(containsString("Continue with Google"))))
+                .andExpect(content().string(containsString("name=\"password\"")))
+                .andExpect(content().string(not(containsString("Google"))))
                 .andExpect(header().string("Content-Security-Policy", containsString("default-src 'self'")));
     }
 

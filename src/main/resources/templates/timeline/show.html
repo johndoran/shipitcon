@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Timeline</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id}, t=${timeline}">
+    <div class="page-head">
+        <div>
+            <h1>Timeline</h1>
+            <p class="muted" th:text="${t.open()} + ' to do · ' + ${t.late()} + ' late' + (${t.undated()} > 0 ? ' · ' + ${t.undated()} + ' with no date (not shown)' : '')">counts</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{${base} + '/timeline'(show=${showAll} ? null : 'all')}"
+               th:text="${showAll} ? 'Hide what\'s done' : 'Show what\'s done'">Show what's done</a>
+        </div>
+    </div>
+    <p class="muted">Run-up tasks by when they're due, partners and raffle prizes by when to follow up, and the day itself. Change a date on its own page and it moves here.</p>
+    <p class="empty-state" th:if="${months.isEmpty()}">Nothing dated yet.</p>
+    <section class="card timeline-month" th:each="m : ${months}">
+        <h2 th:text="${@fmt.month(m.month())}">September 2027</h2>
+        <ol class="timeline">
+            <th:block th:each="e, i : ${m.entries()}">
+                <li class="timeline-today" th:if="${i.index == m.todayAt()}" aria-label="Today"><span th:text="'Today, ' + ${@fmt.day(today)}">Today</span></li>
+                <li class="timeline-entry" th:classappend="|kind-${#strings.toLowerCase(e.kind().name())} ${e.done() ? 'is-done' : ''} ${e.late() ? 'is-late' : ''}|">
+                    <span class="timeline-date" th:text="${@fmt.shortDay(e.date())}">Fri 3</span>
+                    <span class="timeline-body">
+                        <a th:href="${e.path().isEmpty()} ? @{${base}} : @{${base} + '/' + ${e.path()}}" th:text="${e.title()}">Book the venue</a>
+                        <span class="muted block">
+                            <span class="badge badge-neutral" th:text="${e.kind().label()}">Run-up</span>
+                            <span th:if="${e.area()}" th:text="${e.area()}">Venue</span><span th:if="${e.owner()}" th:text="' · ' + ${e.owner()}"> · Tom</span>
+                            <strong th:if="${e.late()}" class="late-label">Late</strong><span th:if="${e.done()}"> · Done</span>
+                        </span>
+                    </span>
+                </li>
+            </th:block>
+            <li class="timeline-today" th:if="${m.todayAt() == m.entries().size()}" aria-label="Today"><span th:text="'Today, ' + ${@fmt.day(today)}">Today</span></li>
+        </ol>
+    </section>
+</div>
+</body>
+</html>

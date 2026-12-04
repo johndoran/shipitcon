@@ -1,8 +1,13 @@
 # ShipItCon HQ
 
-One place for everything it takes to run ShipItCon: the run-up plan, the venue and suppliers, speakers, the schedule, the budget, sponsors, registration, swag stock, and the lessons we keep re-learning each year. It holds what used to live in John's, his EA's and Tom's heads, so anyone can see where the next edition stands.
+One place for everything it takes to run ShipItCon: the run-up plan, the venue and suppliers, speakers, the schedule, the budget, sponsors, charity and community partners, the raffle, registration, swag stock, and the lessons we keep re-learning each year. It holds what used to live in John's, his EA's and Tom's heads, so anyone can see where the next ShipItCon stands.
 
-Each edition (ShipItCon 2027, 2028…) has its own run-up, speakers, schedule, budget, sponsors and attendees. Swag stock and lessons carry over from one edition to the next.
+## How it's organised
+
+- **An event is one ShipItCon in one city**, on one date: *ShipItCon Belfast 2027*, *ShipItCon Dublin 2027*. Each event has its own run-up, venues and suppliers (several venues if needed: main, speaker dinner, after party), speakers, schedule, budget, sponsors, partners, raffle prizes and attendees.
+- **A year groups its events.** `/years/2027` shows that year's events side by side, with the year's budget added up. The year comes from the event's date, so there's nothing extra to set up.
+- **Swag stock and lessons are shared** by every event and year.
+- **The Timeline** (on each event) lists everything with a date, month by month, with a line for today: run-up tasks by due date, partners and raffle prizes by their follow-up date, and the day itself.
 
 ## Running locally
 
@@ -10,7 +15,7 @@ Each edition (ShipItCon 2027, 2028…) has its own run-up, speakers, schedule, b
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-Open http://localhost:8080 and sign in as `john`, `ea` or `tom` with the password `shipit-local`. The `local` profile seeds a sample edition with suppliers, speakers, a schedule that has a clash on purpose, budget lines, sponsors and attendees. Nothing in it is real.
+Open http://localhost:8080 and sign in as `john`, `ea` or `tom` with the password `shipit-local`. The `local` profile seeds a sample ShipItCon Dublin (suppliers, speakers, a schedule with a clash on purpose, budget, sponsors, partners, raffle prizes, attendees) and a smaller ShipItCon Belfast earlier the same year. Nothing in it is real.
 
 ```bash
 ./gradlew build                                         # all tests
@@ -19,21 +24,16 @@ Open http://localhost:8080 and sign in as `john`, `ea` or `tom` with the passwor
 
 Requires Java 21. The Gradle wrapper is checked in.
 
+## Signing in
+
+Plain usernames and passwords, stored in the database as bcrypt hashes. On a new database nobody exists yet, so the first person comes from `ADMIN_USERNAME` and `ADMIN_PASSWORD` (used only while there are no organisers; after that they do nothing). Everyone else is added on the **Team** page, where anyone signed in can also set a new password for anyone, or remove someone other than themselves. Passwords need at least 10 characters.
+
 ## Configuration
 
 | Variable | Needed | What it does |
 |---|---|---|
-| `SHIPITCON_PEOPLE` | Yes, when deployed | Comma-separated Google emails allowed in. Anyone else is turned away, even with a valid Google account. If it's empty, nobody gets in. |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Yes, when deployed | Credentials for a Google OAuth client (type Web application). Without both, the Google button doesn't appear. |
-| `APP_BASE_URL` | Recommended | The public address, e.g. `https://shipitcon.herokuapp.com`. Fixes the Google redirect URI to it. |
-| `DB_URL`, `DB_USER`, `DB_PASSWORD` | For data that lasts | A MySQL JDBC URL. A Heroku MySQL add-on's own variable (`JAWSDB_URL` etc.) works too. **Without one, the app runs on in-memory H2 and loses everything on restart.** |
-| `LOCAL_USERS`, `LOCAL_PASSWORD` | Local only | Form-login usernames and a shared password. Leave unset anywhere deployed. |
-
-### Setting up Google sign-in
-
-1. In Google Cloud Console → APIs & Services → Credentials, create an OAuth client ID of type **Web application**.
-2. Add the authorised redirect URI `https://<your host>/login/oauth2/code/google`, plus `http://localhost:8080/login/oauth2/code/google` if you want to use it locally.
-3. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `SHIPITCON_PEOPLE` (e.g. John's, the EA's and Tom's work emails).
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | First deploy | The first organiser. Ignored once anyone exists. |
+| `DB_URL`, `DB_USER`, `DB_PASSWORD` | For data that lasts | A MySQL JDBC URL. A Heroku MySQL add-on's own variable (`JAWSDB_URL` etc.) works too. **Without one, the app runs on in-memory H2 and loses everything on restart, including the organisers.** |
 
 ## Deploying to Heroku
 
@@ -42,8 +42,12 @@ The repo is ready for Heroku's Gradle buildpack: there's a `Procfile`, a `system
 ```bash
 heroku create shipitcon
 heroku addons:create jawsdb:kitefin        # MySQL, so the data survives restarts
-heroku config:set SHIPITCON_PEOPLE=... GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=... APP_BASE_URL=https://...
+heroku config:set ADMIN_USERNAME=john ADMIN_PASSWORD='a long passphrase'
 git push heroku main
 ```
 
-Liquibase creates the schema on the first start.
+Liquibase creates the schema on the first start. Sign in as the admin, add everyone else on Team, then unset `ADMIN_PASSWORD`.
+
+## Later
+
+- **Tito**: show the ticket set-up and sales from Tito on each event, in place of typing registrations in.

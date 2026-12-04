@@ -3,6 +3,9 @@ package com.shipitcon.config;
 import com.shipitcon.domain.Area;
 import com.shipitcon.domain.BudgetCategory;
 import com.shipitcon.domain.DealStatus;
+import com.shipitcon.domain.OutreachStatus;
+import com.shipitcon.domain.PartnerKind;
+import com.shipitcon.domain.PrizeStatus;
 import com.shipitcon.domain.SlotKind;
 import com.shipitcon.domain.SpeakerStatus;
 import com.shipitcon.domain.SponsorStatus;
@@ -13,6 +16,8 @@ import com.shipitcon.domain.TicketType;
 import com.shipitcon.entity.Attendee;
 import com.shipitcon.entity.BudgetLine;
 import com.shipitcon.entity.Event;
+import com.shipitcon.entity.Partner;
+import com.shipitcon.entity.RafflePrize;
 import com.shipitcon.entity.ScheduleSlot;
 import com.shipitcon.entity.Speaker;
 import com.shipitcon.entity.Sponsor;
@@ -21,15 +26,20 @@ import com.shipitcon.entity.Task;
 import com.shipitcon.repository.AttendeeRepository;
 import com.shipitcon.repository.BudgetLineRepository;
 import com.shipitcon.repository.EventRepository;
+import com.shipitcon.repository.PartnerRepository;
+import com.shipitcon.repository.RafflePrizeRepository;
 import com.shipitcon.repository.ScheduleSlotRepository;
 import com.shipitcon.repository.SpeakerRepository;
 import com.shipitcon.repository.SponsorRepository;
 import com.shipitcon.repository.SupplierRepository;
 import com.shipitcon.repository.TaskRepository;
 import com.shipitcon.service.RunUp;
+import com.shipitcon.team.Team;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
@@ -41,12 +51,16 @@ import java.time.temporal.TemporalAdjusters;
 import java.util.List;
 
 /**
- * Local only: a made-up edition about nine months out, with something on every page.
- * Every name here is invented; none of it is real ShipItCon data.
+ * Local only: three organisers (john, ea, tom, password {@value #PASSWORD}), a made-up ShipItCon Dublin about nine
+ * months out with something on every page, and a ShipItCon Belfast earlier the same year, to show a year with two
+ * events. Every name here is invented; none of it is real ShipItCon data.
  */
 @Component
 @Profile("local")
+@Order(Ordered.HIGHEST_PRECEDENCE)
 public class DataSeeder implements ApplicationRunner {
+
+    public static final String PASSWORD = "shipit-local";
 
     private final EventRepository events;
     private final TaskRepository tasks;
@@ -56,11 +70,15 @@ public class DataSeeder implements ApplicationRunner {
     private final BudgetLineRepository budget;
     private final SponsorRepository sponsors;
     private final AttendeeRepository attendees;
+    private final PartnerRepository partners;
+    private final RafflePrizeRepository prizes;
+    private final Team team;
     private final Clock clock;
 
     public DataSeeder(EventRepository events, TaskRepository tasks, SupplierRepository suppliers, SpeakerRepository speakers,
                       ScheduleSlotRepository slots, BudgetLineRepository budget, SponsorRepository sponsors,
-                      AttendeeRepository attendees, Clock clock) {
+                      AttendeeRepository attendees, PartnerRepository partners, RafflePrizeRepository prizes,
+                      Team team, Clock clock) {
         this.events = events;
         this.tasks = tasks;
         this.suppliers = suppliers;
@@ -69,19 +87,27 @@ public class DataSeeder implements ApplicationRunner {
         this.budget = budget;
         this.sponsors = sponsors;
         this.attendees = attendees;
+        this.partners = partners;
+        this.prizes = prizes;
+        this.team = team;
         this.clock = clock;
     }
 
     @Override
     public void run(ApplicationArguments args) {
+        if (team.isEmpty()) {
+            team.add("john", "John", PASSWORD);
+            team.add("ea", "EA", PASSWORD);
+            team.add("tom", "Tom", PASSWORD);
+        }
         if (events.count() > 0) {
             return;
         }
         LocalDate today = LocalDate.now(clock);
         Event event = new Event();
-        event.setName("ShipItCon " + today.plusDays(270).getYear());
         event.setStartsOn(today.plusDays(270).with(TemporalAdjusters.nextOrSame(DayOfWeek.FRIDAY)));
         event.setCity("Dublin");
+        event.setName(Event.suggestedName("Dublin", event.getYear()));
         event.setTheme("Shipping, end to end");
         event.setCapacity(400);
         event.setTicketPrice(new BigDecimal("79"));
@@ -134,6 +160,33 @@ public class DataSeeder implements ApplicationRunner {
                 sponsor(event, "Sample Systems", SponsorTier.GOLD, SponsorStatus.AGREED, "8000", null, null),
                 sponsor(event, "Demo Labs", SponsorTier.SILVER, SponsorStatus.CONTACTED, "4000", null, null)));
 
+        partners.saveAll(List.of(
+                partner(event, "Example Children's Charity (sample)", PartnerKind.CHARITY, OutreachStatus.AGREED,
+                        "Stand in the foyer; raffle proceeds go to them", "John", null),
+                partner(event, "Dublin Dev Meetup (sample)", PartnerKind.COMMUNITY, OutreachStatus.ASKED,
+                        "Share the call for papers; ten community tickets", "Tom", today.minusDays(2)),
+                partner(event, "Tech Weekly (sample)", PartnerKind.MEDIA, OutreachStatus.TO_ASK,
+                        "A mention in the newsletter", "EA", today.plusDays(20))));
+        prizes.saveAll(List.of(
+                prize(event, "Noise-cancelling headphones", "Example Cloud", PrizeStatus.RECEIVED, "300", "EA", null),
+                prize(event, "Conference pass for next year", "ShipItCon", PrizeStatus.PROMISED, "79", "John", null),
+                prize(event, "Dinner for two", "Ember Grill (sample)", PrizeStatus.ASKED, "120", "EA", today.minusDays(1)),
+                prize(event, "Mechanical keyboard", "Sample Systems", PrizeStatus.TO_ASK, null, "Tom", today.plusDays(10))));
+
+        Event belfast = new Event();
+        belfast.setStartsOn(event.getStartsOn().minusDays(84).with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY)));
+        belfast.setCity("Belfast");
+        belfast.setName(Event.suggestedName("Belfast", belfast.getYear()));
+        belfast.setCapacity(150);
+        belfast.setTicketPrice(new BigDecimal("49"));
+        belfast.setSpeakerTarget(5);
+        events.save(belfast);
+        tasks.saveAll(RunUp.missingTasks(belfast, List.of()).stream()
+                .peek(t -> t.setStatus(t.getDueOn().isBefore(today) ? TaskStatus.DONE : TaskStatus.TODO)).toList());
+        suppliers.save(supplier(belfast, "Riverside Loft (sample)", SupplierCategory.VENUE, DealStatus.BOOKED, 160, "6000", null));
+        budget.save(line(belfast, BudgetCategory.VENUE, "Venue hire", "6000", "6000", "3000"));
+        sponsors.save(sponsor(belfast, "Example Cloud", SponsorTier.GOLD, SponsorStatus.AGREED, "5000", null, null));
+
         String[] sizes = {"S", "M", "M", "L", "L", "XL", "M", "XXL"};
         String[] names = {"Aoife K.", "Brian L.", "Ciara M.", "Dónal N.", "Emma O.", "Fionn P.", "Gráinne Q.", "Hugh R."};
         for (int i = 0; i < names.length; i++) {
@@ -155,6 +208,32 @@ public class DataSeeder implements ApplicationRunner {
         t.setOwner(owner);
         t.setDueOn(due);
         return t;
+    }
+
+    private static Partner partner(Event event, String name, PartnerKind kind, OutreachStatus status, String involvement,
+                                   String owner, LocalDate followUp) {
+        Partner p = new Partner();
+        p.setEvent(event);
+        p.setName(name);
+        p.setKind(kind);
+        p.setStatus(status);
+        p.setInvolvement(involvement);
+        p.setOwner(owner);
+        p.setFollowUpOn(followUp);
+        return p;
+    }
+
+    private static RafflePrize prize(Event event, String name, String donor, PrizeStatus status, String value,
+                                     String owner, LocalDate followUp) {
+        RafflePrize r = new RafflePrize();
+        r.setEvent(event);
+        r.setPrize(name);
+        r.setDonor(donor);
+        r.setStatus(status);
+        r.setValue(money(value));
+        r.setOwner(owner);
+        r.setFollowUpOn(followUp);
+        return r;
     }
 
     private static Supplier supplier(Event event, String name, SupplierCategory category, DealStatus status,

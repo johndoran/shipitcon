@@ -46,7 +46,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AppTest {
 
     static final List<String> MODULES = List.of("tasks", "suppliers", "speakers", "schedule", "budget", "sponsors",
-            "attendees", "swag", "lessons");
+            "partners", "raffle", "attendees", "swag", "lessons");
 
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;
@@ -66,9 +66,14 @@ class AppTest {
     }
 
     private Event edition(String name, LocalDate startsOn) {
+        return edition(name, startsOn, "Dublin");
+    }
+
+    private Event edition(String name, LocalDate startsOn, String city) {
         Event e = new Event();
         e.setName(name);
         e.setStartsOn(startsOn);
+        e.setCity(city);
         return events.save(e);
     }
 
@@ -104,7 +109,7 @@ class AppTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"tasks", "suppliers", "speakers", "schedule", "budget", "sponsors", "attendees", "swag", "lessons"})
+    @ValueSource(strings = {"tasks", "suppliers", "speakers", "schedule", "budget", "sponsors", "partners", "raffle", "attendees", "swag", "lessons"})
     void everyModulesListAndNewFormRender(String module) throws Exception {
         mvc.perform(get(base() + "/" + module)).andExpect(status().isOk());
         mvc.perform(get(base() + "/" + module + "/new")).andExpect(status().isOk())
@@ -119,14 +124,14 @@ class AppTest {
         Event added = events.findAll().stream().filter(e -> e.getName().equals("ShipItCon 2028")).findFirst().orElseThrow();
         assertThat(added.getCity()).isEqualTo("Dublin");
 
-        mvc.perform(form("/events/" + added.getId() + "/edit").param("name", "ShipItCon 2028").param("startsOn", "2028-09-02"))
+        mvc.perform(form("/events/" + added.getId() + "/edit").param("name", "ShipItCon 2028").param("startsOn", "2028-09-02").param("city", "Dublin"))
                 .andExpect(redirectedUrl("/events/" + added.getId()));
         assertThat(events.findById(added.getId()).orElseThrow().getStartsOn()).isEqualTo(LocalDate.of(2028, 9, 2));
     }
 
     @Test
     void anEditionThatEndsBeforeItStartsIsRefused() throws Exception {
-        mvc.perform(form(base() + "/edit").param("name", "ShipItCon 2027").param("startsOn", "2027-09-03").param("endsOn", "2027-09-02"))
+        mvc.perform(form(base() + "/edit").param("name", "ShipItCon 2027").param("startsOn", "2027-09-03").param("endsOn", "2027-09-02").param("city", "Dublin"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString("Can&#39;t end before it starts.")));
     }
@@ -219,7 +224,7 @@ class AppTest {
         speakers.save(ours);
 
         mvc.perform(slot("09:00", "09:45").param("speakerId", String.valueOf(theirs.getId())))
-                .andExpect(status().isOk()).andExpect(content().string(containsString("Pick one of this edition")));
+                .andExpect(status().isOk()).andExpect(content().string(containsString("Pick one of this event")));
         mvc.perform(slot("09:00", "09:00")).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Has to end after it starts.")));
         assertThat(slots.findAll()).isEmpty();
@@ -259,6 +264,53 @@ class AppTest {
         mvc.perform(get(base() + "/budget")).andExpect(content().string(containsString("€18,000.50")));
         mvc.perform(get(base() + "/swag")).andExpect(content().string(containsString("Running low")));
         mvc.perform(get(base())).andExpect(status().isOk());
+    }
+
+    @Test
+    void aBlankNameBecomesShipItConCityYearAndACityIsNeeded() throws Exception {
+        mvc.perform(form("/events/new").param("name", "").param("city", "Belfast").param("startsOn", "2027-06-10"))
+                .andExpect(redirectedUrlPattern("/events/*"));
+        assertThat(events.findAll()).anySatisfy(e -> assertThat(e.getName()).isEqualTo("ShipItCon Belfast 2027"));
+
+        mvc.perform(form("/events/new").param("name", "No city").param("startsOn", "2027-06-10"))
+                .andExpect(status().isOk()).andExpect(content().string(containsString("has-error")));
+        assertThat(events.findAll()).noneMatch(e -> "No city".equals(e.getName()));
+    }
+
+    @Test
+    void aYearShowsItsEventsSideBySide() throws Exception {
+        edition("ShipItCon Belfast 2027", LocalDate.of(2027, 6, 10), "Belfast");
+        edition("ShipItCon Dublin 2028", LocalDate.of(2028, 9, 1), "Dublin");
+
+        mvc.perform(get("/years/2027")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("ShipItCon Belfast 2027")))
+                .andExpect(content().string(containsString("ShipItCon 2027")))
+                .andExpect(content().string(containsString("2 events this year")));
+        mvc.perform(get("/years/2031")).andExpect(status().isNotFound());
+        mvc.perform(get("/events")).andExpect(status().isOk()).andExpect(content().string(containsString("/years/2028")));
+    }
+
+    @Test
+    void partnersAndRafflePrizesSaveAndShowOnTheTimeline() throws Exception {
+        mvc.perform(form(base() + "/partners/new").param("name", "Example Charity").param("kind", "CHARITY")
+                        .param("status", "ASKED").param("followUpOn", "2027-05-01").param("involvement", "Stand"))
+                .andExpect(redirectedUrl(base() + "/partners"));
+        mvc.perform(form(base() + "/raffle/new").param("prize", "Headphones").param("donor", "Example Cloud")
+                        .param("status", "PROMISED").param("value", "300").param("followUpOn", "2027-08-20"))
+                .andExpect(redirectedUrl(base() + "/raffle"));
+        mvc.perform(form(base() + "/tasks/new").param("title", "Book the venue").param("area", "VENUE")
+                .param("status", "TODO").param("dueOn", "2027-01-10"));
+
+        mvc.perform(get(base() + "/partners")).andExpect(content().string(containsString("Example Charity")));
+        mvc.perform(get(base() + "/raffle")).andExpect(content().string(containsString("€300")));
+        mvc.perform(get(base() + "/timeline")).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Book the venue")))
+                .andExpect(content().string(containsString("Follow up: Example Charity (Asked)")))
+                .andExpect(content().string(containsString("Raffle prize: Headphones from Example Cloud (Promised)")))
+                .andExpect(content().string(containsString("January 2027")))
+                .andExpect(content().string(containsString("September 2027")));
+        mvc.perform(get(base() + "/timeline?show=all")).andExpect(status().isOk());
+        mvc.perform(get(base())).andExpect(status().isOk()).andExpect(content().string(containsString("Charity &amp; raffle")));
     }
 
     @Test

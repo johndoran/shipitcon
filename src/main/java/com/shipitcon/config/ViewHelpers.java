@@ -7,6 +7,7 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 
@@ -15,6 +16,8 @@ import java.util.Locale;
 public class ViewHelpers {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH);
+    private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("EEE d", Locale.ENGLISH);
+    private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
     /** €1,234.50; €1,234 when there are no cents; a dash for nothing. */
     public String eur(BigDecimal amount) {
@@ -29,5 +32,15 @@ public class ViewHelpers {
 
     public String day(LocalDate date) {
         return date == null ? "—" : DAY.format(date);
+    }
+
+    /** "Fri 3": a day within a month heading. */
+    public String shortDay(LocalDate date) {
+        return date == null ? "—" : SHORT_DAY.format(date);
+    }
+
+    /** "September 2027". */
+    public String month(YearMonth month) {
+        return month == null ? "—" : MONTH.format(month);
     }
 }
