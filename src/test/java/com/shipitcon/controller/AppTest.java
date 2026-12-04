@@ -49,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AppTest {
 
     static final List<String> MODULES = List.of("tasks", "suppliers", "speakers", "schedule", "budget", "sponsors",
-            "partners", "raffle", "attendees", "swag", "lessons", "dinner", "benefits");
+            "partners", "raffle", "attendees", "swag", "lessons", "dinner", "benefits", "packages");
 
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;

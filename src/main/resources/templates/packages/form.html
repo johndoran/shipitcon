@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit package benefit' : 'New package benefit'">Package benefit</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/packages'">
+    <h1 th:text="${item.id} ? 'Edit package benefit' : 'New package benefit'">Package benefit</h1>
+    <p class="muted">Pick a level or a named sponsorship. Sponsors who already have their package keep what they were given.</p>
+    <form th:action="@{|${base}/${item.id ?: 'new'}|}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('what', 'What they get', 'text')}"></div>
+        <div th:replace="~{fragments :: optionalChoiceField('tier', 'Level', ${tiers}, '—')}"></div>
+        <div th:replace="~{fragments :: optionalChoiceField('namedSponsorship', 'Or named sponsorship', ${namedSponsorships}, '—')}"></div>
+        <div th:replace="~{fragments :: textField('daysBefore', 'Due, days before the event (0 = on the day)', 'number')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this benefit')}"></form></th:block>
+</div>
+</body>
+</html>

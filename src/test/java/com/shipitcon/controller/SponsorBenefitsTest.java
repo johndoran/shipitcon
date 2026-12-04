@@ -39,8 +39,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser(username = "john")
 class SponsorBenefitsTest {
 
-    @org.springframework.beans.factory.annotation.Autowired com.shipitcon.repository.SponsorRepository sponsorRows;
-
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;
     @Autowired SponsorRepository sponsors;
@@ -109,7 +107,7 @@ class SponsorBenefitsTest {
                 .andExpect(content().string(containsString("Named sponsorships")));
         mvc.perform(form(base() + "/sponsors/" + gold.getId()).param("name", gold.getName()).param("tier", "GOLD")
                 .param("namedSponsorship", "").param("status", "AGREED"));
-        assertThat(sponsorRows.findById(gold.getId()).orElseThrow().getNamedSponsorship()).isNull();
+        assertThat(sponsors.findById(gold.getId()).orElseThrow().getNamedSponsorship()).isNull();
     }
 
     @Test

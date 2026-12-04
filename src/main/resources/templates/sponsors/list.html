@@ -31,8 +31,11 @@
     </table>
 
     <section class="card package-card">
-        <h2>What each level gets</h2>
-        <p class="muted">The levels are the ones on the 2026 rolling slides; what each gets is a starting point. Each sponsor's page adds their package as benefits to track, which you can then edit to match what was sold.</p>
+        <div class="page-head">
+            <h2>What each level gets</h2>
+            <a class="btn btn-secondary btn-sm" th:href="@{'/events/' + ${event.id} + '/packages'}">Edit the packages</a>
+        </div>
+        <p class="muted">The levels are the ones on the 2026 rolling slides. Each sponsor's page adds their package as benefits to track, which you can then edit to match what was sold.</p>
         <div class="table-scroll">
             <table class="data-table package-table">
                 <thead><tr><th>Benefit</th><th th:each="t : ${tiers}" class="center" th:text="${t.label()}">Gold</th></tr></thead>

@@ -189,13 +189,13 @@ public class DataSeeder implements ApplicationRunner {
         headline.setOwner(who("john"));
         gold.setOwner(who("tom"));
         sponsors.saveAll(List.of(headline, gold, silver));
-        List<SponsorBenefit> headlinePackage = SponsorPackages.missing(headline, List.of());
+        List<SponsorBenefit> headlinePackage = SponsorPackages.STARTING.missing(headline, List.of());
         headlinePackage.get(0).setStatus(BenefitStatus.DELIVERED);
         headlinePackage.get(1).setDueOn(today.minusDays(4));
         headlinePackage.get(1).setNotes("Draft is with their marketing team. @ea can you chase?");
         headlinePackage.get(2).setStatus(BenefitStatus.IN_PROGRESS);
         benefits.saveAll(headlinePackage);
-        List<SponsorBenefit> goldPackage = SponsorPackages.missing(gold, List.of());
+        List<SponsorBenefit> goldPackage = SponsorPackages.STARTING.missing(gold, List.of());
         goldPackage.get(0).setStatus(BenefitStatus.DELIVERED);
         benefits.saveAll(goldPackage);
 

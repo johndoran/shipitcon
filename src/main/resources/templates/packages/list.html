@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Sponsor packages</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/packages'">
+    <div class="page-head">
+        <div>
+            <h1>Sponsor packages</h1>
+            <p class="muted">What each level gets, and what a named sponsorship adds on top. Shared by every event. Changing a package doesn't change what's already been added to a sponsor; press "Add the standard package" on their page to pick up anything new.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Benefit</a>
+    </div>
+    <p><a th:href="@{'/events/' + ${event.id} + '/sponsors'}">← Sponsors</a></p>
+
+    <h2>Levels</h2>
+    <section class="card package-group" th:each="g : ${levels}">
+        <div th:replace="~{packages/list :: group(${g}, ${base})}"></div>
+    </section>
+
+    <h2>Named sponsorships</h2>
+    <section class="card package-group" th:each="g : ${namedGroups}">
+        <div th:replace="~{packages/list :: group(${g}, ${base})}"></div>
+    </section>
+
+    <th:block th:if="${false}">
+        <div th:fragment="group(g, base)">
+            <div class="page-head">
+                <h3 th:text="${g.label()}">Gold</h3>
+                <a class="btn btn-secondary btn-sm" th:href="@{|${base}/new?${g.key()}|}">+ Add to this</a>
+            </div>
+            <p class="empty-state" th:if="${g.lines().isEmpty()}">Nothing in this package yet.</p>
+            <table class="data-table" th:unless="${g.lines().isEmpty()}">
+                <thead><tr><th>Benefit</th><th class="num">Due</th></tr></thead>
+                <tbody>
+                <tr th:each="l : ${g.lines()}">
+                    <td><a th:href="@{|${base}/${l.id}|}" th:text="${l.what}">Logo on the website</a></td>
+                    <td class="num" th:text="${l.daysBefore == 0} ? 'On the day' : (${l.daysBefore} == 1 ? '1 day before' : ${l.daysBefore} + ' days before')">60 days before</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </th:block>
+</div>
+</body>
+</html>

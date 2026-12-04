@@ -10,6 +10,7 @@ import com.shipitcon.repository.SponsorBenefitRepository;
 import com.shipitcon.repository.SponsorRepository;
 import com.shipitcon.service.BenefitSummary;
 import com.shipitcon.service.EventStatusService;
+import com.shipitcon.service.PackageCatalogue;
 import com.shipitcon.service.SponsorPackages;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
@@ -32,13 +33,15 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
     private final EventStatusService status;
     private final SponsorBenefitRepository benefits;
     private final Clock clock;
+    private final PackageCatalogue packages;
 
     public SponsorController(Events events, SponsorRepository repository, EventStatusService status,
-                             SponsorBenefitRepository benefits, Clock clock) {
+                             SponsorBenefitRepository benefits, Clock clock, PackageCatalogue packages) {
         super(events, "sponsors", repository, Sort.by("tier", "name"), Sponsor::new);
         this.status = status;
         this.benefits = benefits;
         this.clock = clock;
+        this.packages = packages;
     }
 
     /** Richest tier first (the enum's order, not alphabetical), then by name. */
@@ -57,8 +60,9 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
         model.addAttribute("benefits", BenefitSummary.of(
                 benefits.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock)));
         model.addAttribute("tiers", SponsorTier.values());
-        model.addAttribute("packageTable", SponsorPackages.table());
-        model.addAttribute("namedTable", SponsorPackages.namedTable());
+        SponsorPackages current = packages.current();
+        model.addAttribute("packageTable", current.table());
+        model.addAttribute("namedTable", current.namedTable());
     }
 
     @Override
@@ -68,7 +72,7 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
         model.addAttribute("namedSponsorships", NamedSponsorship.values());
         if (model.getAttribute("item") instanceof Sponsor sponsor && sponsor.getId() != null) {
             model.addAttribute("sponsorBenefits", benefits.findBySponsorIdOrderByDueOnAscIdAsc(sponsor.getId()));
-            model.addAttribute("standardPackage", SponsorPackages.packageFor(sponsor));
+            model.addAttribute("standardPackage", packages.current().packageFor(sponsor));
             model.addAttribute("today", LocalDate.now(clock));
         }
     }
@@ -78,7 +82,7 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
     public String addPackage(@ModelAttribute(name = "event", binding = false) Event event,
                              @ModelAttribute(name = "item", binding = false) Sponsor sponsor, RedirectAttributes redirect) {
         sponsor.setEvent(event); // the same row, already loaded: the sponsor's own is a lazy proxy outside a transaction
-        List<SponsorBenefit> missing = SponsorPackages.missing(sponsor,
+        List<SponsorBenefit> missing = packages.current().missing(sponsor,
                 benefits.findBySponsorIdOrderByDueOnAscIdAsc(sponsor.getId()));
         benefits.saveAll(missing);
         redirect.addFlashAttribute("flash", missing.isEmpty()
