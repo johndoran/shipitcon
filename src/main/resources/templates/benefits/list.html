@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Sponsor benefits</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/benefits', b=${benefits}">
+    <div class="page-head">
+        <div>
+            <h1>Sponsor benefits</h1>
+            <p class="muted" th:text="${b.owed()} + ' still to deliver' + (${b.late() > 0} ? ' · ' + ${b.late()} + ' late' : '')">5 still to deliver</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Benefit</a>
+    </div>
+    <p class="explain">What each sponsor gets for their money. Only sponsors who've said yes are owed anything; a prospect's package waits until they agree. Add a tier's standard package from the sponsor's own page.</p>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nothing yet. Open a sponsor and press "Add the standard package", or add benefits one by one.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th><span class="visually-hidden">Delivered</span></th><th>Sponsor</th><th>Benefit</th><th>Status</th><th>Due</th><th>Who's on it</th></tr></thead>
+        <tbody>
+        <tr th:each="x : ${items}" th:classappend="${x.settled or !x.sponsor.status.committed()} ? 'row-done'">
+            <td>
+                <form th:action="@{${base} + '/' + ${x.id} + '/toggle'}" method="post">
+                    <button type="submit" class="tick" th:classappend="${x.status.name() == 'DELIVERED'} ? 'ticked'"
+                            th:attr="aria-label=${x.status.name() == 'DELIVERED'} ? 'Mark ' + ${x.what} + ' not delivered' : 'Mark ' + ${x.what} + ' delivered'"
+                            th:text="${x.status.name() == 'DELIVERED'} ? '✓' : ''"></button>
+                </form>
+            </td>
+            <td><a th:href="@{'/events/' + ${event.id} + '/sponsors/' + ${x.sponsor.id}}" th:text="${x.sponsor.name}">Example Cloud</a>
+                <span class="muted block" th:text="${x.sponsor.tier.label()} + (${x.sponsor.status.committed()} ? '' : ' · ' + ${x.sponsor.status.label()})">Headline</span></td>
+            <td><a th:href="@{${base} + '/' + ${x.id}}" th:text="${x.what}">Logo on the website</a></td>
+            <td><span class="badge" th:classappend="${x.status.name() == 'DELIVERED'} ? 'badge-good' : (${x.status.name() == 'IN_PROGRESS'} ? 'badge-info' : 'badge-neutral')" th:text="${x.status.label()}">To do</span></td>
+            <td th:classappend="${x.isLate(today)} ? 'cell-warn'" th:text="${@fmt.day(x.dueOn)}">Fri 3 Sep</td>
+            <td th:text="${x.owner?.displayName} ?: '—'">Tom</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

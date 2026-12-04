@@ -4,6 +4,7 @@ import com.shipitcon.entity.Event;
 import com.shipitcon.entity.Partner;
 import com.shipitcon.entity.RafflePrize;
 import com.shipitcon.entity.SpeakerDinner;
+import com.shipitcon.entity.SponsorBenefit;
 import com.shipitcon.entity.Task;
 import com.shipitcon.team.Organiser;
 
@@ -18,9 +19,11 @@ import java.util.Map;
 
 /**
  * Everything on one event that has a date, in date order: run-up tasks by their due date, partners and raffle
- * prizes by their follow-up date, the speaker dinner, and the event's own days. Pure.
+ * prizes by their follow-up date, the speaker dinner, sponsor benefits (of sponsors who've said yes) by due date,
+ * and the event's own days. Pure.
  * <ul>
- * <li><b>Done</b>: a task marked done, a partner agreed or declined, a prize in hand or declined.</li>
+ * <li><b>Done</b>: a task marked done, a partner agreed or declined, a prize in hand or declined, a benefit delivered or
+ * not needed.</li>
  * <li><b>Late</b>: not done and dated before today. The event's own days and the dinner are never late.</li>
  * <li>Things with no date aren't on it; {@link #undated} says how many, so they aren't forgotten.</li>
  * <li>Same day: the event first, then the dinner, then tasks, partners, prizes, each by title.</li>
@@ -29,7 +32,7 @@ import java.util.Map;
 public record Timeline(List<Entry> entries, long undated) {
 
     public enum Kind {
-        EVENT("ShipItCon"), DINNER("Speaker dinner"), TASK("Run-up"), PARTNER("Partner"), PRIZE("Raffle");
+        EVENT("ShipItCon"), DINNER("Speaker dinner"), TASK("Run-up"), PARTNER("Partner"), PRIZE("Raffle"), BENEFIT("Sponsor");
 
         private final String label;
 
@@ -70,6 +73,12 @@ public record Timeline(List<Entry> entries, long undated) {
     /** As above, with the speaker dinner on its date when it has one ({@code dinner} may be null). */
     public static Timeline of(Event event, LocalDate today, Collection<Task> tasks, Collection<Partner> partners,
                               Collection<RafflePrize> prizes, SpeakerDinner dinner) {
+        return of(event, today, tasks, partners, prizes, dinner, List.of());
+    }
+
+    /** As above, with sponsor benefits by due date: only those of sponsors who've said yes. */
+    public static Timeline of(Event event, LocalDate today, Collection<Task> tasks, Collection<Partner> partners,
+                              Collection<RafflePrize> prizes, SpeakerDinner dinner, Collection<SponsorBenefit> benefits) {
         List<Entry> entries = new ArrayList<>();
         LocalDate last = event.getEndsOn() != null ? event.getEndsOn() : event.getStartsOn();
         boolean over = last.isBefore(today);
@@ -112,6 +121,18 @@ public record Timeline(List<Entry> entries, long undated) {
             entries.add(new Entry(r.getFollowUpOn(), Kind.PRIZE, "Raffle prize: " + r.getPrize() + from + " (" + r.getStatus().label() + ")",
                     null, name(r.getOwner()), "raffle/" + r.getId(), r.isSettled(),
                     !r.isSettled() && r.getFollowUpOn().isBefore(today)));
+        }
+        for (SponsorBenefit b : benefits) {
+            if (b.getSponsor() == null || !b.getSponsor().getStatus().committed()) {
+                continue;
+            }
+            if (b.getDueOn() == null) {
+                undated++;
+                continue;
+            }
+            entries.add(new Entry(b.getDueOn(), Kind.BENEFIT, b.getSponsor().getName() + ": " + b.getWhat(),
+                    b.getSponsor().getTier().label(), name(b.getOwner()), "benefits/" + b.getId(), b.isSettled(),
+                    b.isLate(today)));
         }
         entries.sort(Comparator.comparing(Entry::date).thenComparing(Entry::kind).thenComparing(Entry::title));
         return new Timeline(List.copyOf(entries), undated);

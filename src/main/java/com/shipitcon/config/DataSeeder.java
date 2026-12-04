@@ -1,6 +1,7 @@
 package com.shipitcon.config;
 
 import com.shipitcon.domain.Area;
+import com.shipitcon.domain.BenefitStatus;
 import com.shipitcon.domain.BudgetCategory;
 import com.shipitcon.domain.DealStatus;
 import com.shipitcon.domain.OutreachStatus;
@@ -21,6 +22,7 @@ import com.shipitcon.entity.RafflePrize;
 import com.shipitcon.entity.ScheduleSlot;
 import com.shipitcon.entity.Speaker;
 import com.shipitcon.entity.Sponsor;
+import com.shipitcon.entity.SponsorBenefit;
 import com.shipitcon.entity.Supplier;
 import com.shipitcon.entity.Task;
 import com.shipitcon.repository.AttendeeRepository;
@@ -30,6 +32,7 @@ import com.shipitcon.repository.PartnerRepository;
 import com.shipitcon.repository.RafflePrizeRepository;
 import com.shipitcon.repository.ScheduleSlotRepository;
 import com.shipitcon.repository.SpeakerRepository;
+import com.shipitcon.repository.SponsorBenefitRepository;
 import com.shipitcon.repository.SponsorRepository;
 import com.shipitcon.repository.SupplierRepository;
 import com.shipitcon.repository.TaskRepository;
@@ -42,6 +45,7 @@ import com.shipitcon.inbox.Notifications;
 import com.shipitcon.repository.DinnerGuestRepository;
 import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.service.RunUp;
+import com.shipitcon.service.SponsorPackages;
 import com.shipitcon.team.Organiser;
 import com.shipitcon.team.OrganiserRepository;
 import com.shipitcon.team.Team;
@@ -83,6 +87,7 @@ public class DataSeeder implements ApplicationRunner {
     private final PartnerRepository partners;
     private final RafflePrizeRepository prizes;
     private final SpeakerDinnerRepository dinners;
+    private final SponsorBenefitRepository benefits;
     private final DinnerGuestRepository guests;
     private final Team team;
     private final OrganiserRepository organisers;
@@ -92,9 +97,10 @@ public class DataSeeder implements ApplicationRunner {
     public DataSeeder(EventRepository events, TaskRepository tasks, SupplierRepository suppliers, SpeakerRepository speakers,
                       ScheduleSlotRepository slots, BudgetLineRepository budget, SponsorRepository sponsors,
                       AttendeeRepository attendees, PartnerRepository partners, RafflePrizeRepository prizes,
-                      SpeakerDinnerRepository dinners, DinnerGuestRepository guests, Team team,
+                      SpeakerDinnerRepository dinners, DinnerGuestRepository guests, SponsorBenefitRepository benefits, Team team,
                       OrganiserRepository organisers, Notifications notifications, Clock clock) {
         this.dinners = dinners;
+        this.benefits = benefits;
         this.guests = guests;
         this.organisers = organisers;
         this.notifications = notifications;
@@ -174,10 +180,21 @@ public class DataSeeder implements ApplicationRunner {
                 line(event, BudgetCategory.SPEAKERS, "Speaker flights and hotels", "6000", null, null),
                 line(event, BudgetCategory.SWAG, "T-shirts and stickers", "3500", "3500", "0")));
 
-        sponsors.saveAll(List.of(
-                sponsor(event, "Example Cloud", SponsorTier.HEADLINE, SponsorStatus.PAID, "15000", "15000", "Pens, lanyards"),
-                sponsor(event, "Sample Systems", SponsorTier.GOLD, SponsorStatus.AGREED, "8000", null, null),
-                sponsor(event, "Demo Labs", SponsorTier.SILVER, SponsorStatus.CONTACTED, "4000", null, null)));
+        Sponsor headline = sponsor(event, "Example Cloud", SponsorTier.HEADLINE, SponsorStatus.PAID, "15000", "15000", "Pens, lanyards");
+        Sponsor gold = sponsor(event, "Sample Systems", SponsorTier.GOLD, SponsorStatus.AGREED, "8000", null, null);
+        Sponsor silver = sponsor(event, "Demo Labs", SponsorTier.SILVER, SponsorStatus.CONTACTED, "4000", null, null);
+        headline.setOwner(who("john"));
+        gold.setOwner(who("tom"));
+        sponsors.saveAll(List.of(headline, gold, silver));
+        List<SponsorBenefit> headlinePackage = SponsorPackages.missing(headline, List.of());
+        headlinePackage.get(0).setStatus(BenefitStatus.DELIVERED);
+        headlinePackage.get(1).setDueOn(today.minusDays(4));
+        headlinePackage.get(1).setNotes("Draft is with their marketing team. @ea can you chase?");
+        headlinePackage.get(2).setStatus(BenefitStatus.IN_PROGRESS);
+        benefits.saveAll(headlinePackage);
+        List<SponsorBenefit> goldPackage = SponsorPackages.missing(gold, List.of());
+        goldPackage.get(0).setStatus(BenefitStatus.DELIVERED);
+        benefits.saveAll(goldPackage);
 
         partners.saveAll(List.of(
                 partner(event, "Example Children's Charity (sample)", PartnerKind.CHARITY, OutreachStatus.AGREED,

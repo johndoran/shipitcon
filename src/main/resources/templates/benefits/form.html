@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit ' + ${item.what} : 'New sponsor benefit'">Sponsor benefit</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/benefits'">
+    <h1 th:text="${item.id} ? 'Edit ' + ${item.what} : 'New sponsor benefit'">Sponsor benefit</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div class="field" th:classappend="${#fields.hasErrors('sponsor')} ? 'has-error'">
+            <label for="sponsorId">Sponsor</label>
+            <select id="sponsorId" name="sponsorId">
+                <option value="">Pick a sponsor</option>
+                <option th:each="sp : ${sponsors}" th:value="${sp.id}" th:text="${sp.name} + ' (' + ${sp.tier.label()} + ')'"
+                        th:selected="${item.sponsor != null ? item.sponsor.id == sp.id : #strings.equals(param.sponsorId, sp.id)}">Example Cloud</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('sponsor')}" th:errors="*{sponsor}">Error</p>
+        </div>
+        <div th:replace="~{fragments :: textField('what', 'What they get', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
+        <div th:replace="~{fragments :: textField('dueOn', 'Done by', 'date')}"></div>
+        <div th:replace="~{fragments :: ownerField('Who\'s on it')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.what})}"></form></th:block>
+</div>
+</body>
+</html>

@@ -11,10 +11,10 @@
         </div>
         <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Sponsor</a>
     </div>
-    <p class="alert" th:if="${merchMissing > 0}" th:text="${merchMissing} + ' agreed sponsors haven\'t told us what merch they\'re bringing.'">merch</p>
+    <p class="alert" th:if="${merchMissing > 0}" th:text="${merchMissing} == 1 ? '1 agreed sponsor hasn\'t told us what merch they\'re bringing.' : ${merchMissing} + ' agreed sponsors haven\'t told us what merch they\'re bringing.'">merch</p>
     <p class="empty-state" th:if="${items.isEmpty()}">No sponsors yet. Add prospects as you approach them.</p>
     <table class="data-table" th:unless="${items.isEmpty()}">
-        <thead><tr><th>Sponsor</th><th>Tier</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Bringing</th></tr></thead>
+        <thead><tr><th>Sponsor</th><th>Tier</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Benefits</th><th>Bringing</th></tr></thead>
         <tbody>
         <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
             <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Acme</a><span class="muted block" th:if="${s.owner}" th:text="'On it: ' + ${s.owner.displayName}">On it: Tom</span>
@@ -23,10 +23,29 @@
             <td><span class="badge" th:classappend="${s.status.committed()} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Agreed</span></td>
             <td class="num" th:text="${@fmt.eur(s.amount)}">€5,000</td>
             <td class="num" th:text="${@fmt.eur(s.amountPaid)}">€5,000</td>
+            <td th:with="p=${benefits.of(s.id)}" th:classappend="${p.late() > 0} ? 'cell-warn'"
+                th:text="${p.counted() == 0} ? '—' : ${p.delivered()} + ' of ' + ${p.counted()} + ' delivered' + (${p.late() > 0} ? ', ' + ${p.late()} + ' late' : '')">3 of 7 delivered</td>
             <td class="notes" th:text="${s.merch} ?: '—'">Pens</td>
         </tr>
         </tbody>
     </table>
+
+    <section class="card package-card">
+        <h2>What each tier gets</h2>
+        <p class="muted">The standard packages. Each sponsor's page adds their tier's package as benefits to track, which you can then edit to match what was sold.</p>
+        <div class="table-scroll">
+            <table class="data-table package-table">
+                <thead><tr><th>Benefit</th><th th:each="t : ${tiers}" class="center" th:text="${t.label()}">Gold</th></tr></thead>
+                <tbody>
+                <tr th:each="row : ${packageTable}">
+                    <td th:text="${row.benefit()}">Logo on the website</td>
+                    <td th:each="c : ${row.cells()}" class="center"
+                        th:text="${c.isEmpty()} ? '—' : ${c}" th:classappend="${c.isEmpty()} ? 'muted'">✓</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 </div>
 </body>
 </html>

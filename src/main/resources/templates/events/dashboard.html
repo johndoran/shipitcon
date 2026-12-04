@@ -85,6 +85,8 @@
                 <a th:href="@{${base} + '/schedule'}" th:text="'Problems on the schedule: ' + ${s.scheduleProblems()}">schedule</a></li>
             <li th:classappend="${s.budget().outstanding().signum() > 0} ? 'warn'">
                 <a th:href="@{${base} + '/budget'}" th:text="${@fmt.eur(s.budget().outstanding())} + ' committed and not yet paid'">outstanding</a></li>
+            <li th:classappend="${benefits.late() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/benefits'}" th:text="'Sponsor benefits still to deliver: ' + ${benefits.owed()} + (${benefits.late() > 0} ? ' (' + ${benefits.late()} + ' late)' : '')">benefits</a></li>
             <li><a th:href="@{${base} + '/sponsors'}" th:text="${@fmt.eur(s.budget().sponsorPipeline())} + ' of sponsorship still in the pipeline'">pipeline</a></li>
             <li th:classappend="${s.swagLow() > 0} ? 'warn'">
                 <a th:href="@{${base} + '/swag'}" th:text="'Swag running low: ' + ${s.swagLow()}">swag</a></li>

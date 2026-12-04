@@ -231,3 +231,9 @@ fieldset.field { border: 1px solid var(--color-border); border-radius: var(--rad
 .inbox-item.is-unread .inbox-open { color: var(--color-text); font-weight: 600; }
 .inbox-item.is-unread .inbox-message::before { content: ""; display: inline-block; width: .5rem; height: .5rem; border-radius: 50%; background: var(--color-primary); margin-right: .5rem; vertical-align: middle; }
 .inbox-when { flex: 0 0 auto; font-weight: 400; font-size: .85rem; }
+
+/* What each tier gets */
+.table-scroll { overflow-x: auto; }
+.package-table th.center, .package-table td.center { text-align: center; }
+.task-list li.is-settled { opacity: .65; }
+.package-card { margin-top: 1.5rem; }

@@ -144,4 +144,21 @@ class TimelineTest {
         Timeline t = Timeline.of(event(LocalDate.of(2027, 9, 3), null), TODAY, List.of(), List.of(), List.of(), dinner);
         assertThat(t.entries()).extracting(Timeline.Entry::kind).containsExactly(Timeline.Kind.EVENT);
     }
+
+    @Test
+    void sponsorBenefitsAreOnItOnlyOnceTheSponsorHasSaidYes() {
+        var agreed = BenefitSummaryTest.sponsor(1, com.shipitcon.domain.SponsorStatus.AGREED);
+        var prospect = BenefitSummaryTest.sponsor(2, com.shipitcon.domain.SponsorStatus.PROSPECT);
+        var late = BenefitSummaryTest.benefit(agreed, com.shipitcon.domain.BenefitStatus.TO_DO, TODAY.minusDays(1));
+        var notYet = BenefitSummaryTest.benefit(prospect, com.shipitcon.domain.BenefitStatus.TO_DO, TODAY.plusDays(1));
+        var undated = BenefitSummaryTest.benefit(agreed, com.shipitcon.domain.BenefitStatus.TO_DO, null);
+
+        Timeline t = Timeline.of(event(LocalDate.of(2027, 9, 3), null), TODAY, List.of(), List.of(), List.of(), null,
+                List.of(late, notYet, undated));
+
+        assertThat(t.entries()).extracting(Timeline.Entry::kind).containsExactly(Timeline.Kind.BENEFIT, Timeline.Kind.EVENT);
+        assertThat(t.entries().get(0).title()).isEqualTo("Example Cloud: Stand");
+        assertThat(t.entries().get(0).late()).isTrue();
+        assertThat(t.undated()).isEqualTo(1);
+    }
 }

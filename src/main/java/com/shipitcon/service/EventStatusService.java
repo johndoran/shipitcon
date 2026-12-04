@@ -1,15 +1,16 @@
 package com.shipitcon.service;
 
-import com.shipitcon.repository.DinnerGuestRepository;
-import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.entity.Event;
 import com.shipitcon.repository.AttendeeRepository;
 import com.shipitcon.repository.BudgetLineRepository;
+import com.shipitcon.repository.DinnerGuestRepository;
 import com.shipitcon.repository.LessonRepository;
 import com.shipitcon.repository.PartnerRepository;
 import com.shipitcon.repository.RafflePrizeRepository;
 import com.shipitcon.repository.ScheduleSlotRepository;
+import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.repository.SpeakerRepository;
+import com.shipitcon.repository.SponsorBenefitRepository;
 import com.shipitcon.repository.SponsorRepository;
 import com.shipitcon.repository.SwagItemRepository;
 import com.shipitcon.repository.TaskRepository;
@@ -36,13 +37,15 @@ public class EventStatusService {
     private final RafflePrizeRepository prizes;
     private final SpeakerDinnerRepository dinners;
     private final DinnerGuestRepository guests;
+    private final SponsorBenefitRepository benefits;
     private final Clock clock;
 
     public EventStatusService(TaskRepository tasks, SpeakerRepository speakers, AttendeeRepository attendees,
                               BudgetLineRepository budget, SponsorRepository sponsors, ScheduleSlotRepository slots,
                               SwagItemRepository swag, LessonRepository lessons, PartnerRepository partners,
                               RafflePrizeRepository prizes, SpeakerDinnerRepository dinners, DinnerGuestRepository guests,
-                              Clock clock) {
+                              SponsorBenefitRepository benefits, Clock clock) {
+        this.benefits = benefits;
         this.dinners = dinners;
         this.guests = guests;
         this.tasks = tasks;
@@ -70,6 +73,11 @@ public class EventStatusService {
     public Outreach outreach(Event event) {
         return Outreach.of(partners.findByEventId(event.getId(), Sort.unsorted()),
                 prizes.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock));
+    }
+
+    @Transactional(readOnly = true)
+    public BenefitSummary benefits(Event event) {
+        return BenefitSummary.of(benefits.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock));
     }
 
     @Transactional(readOnly = true)

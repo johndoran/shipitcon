@@ -7,9 +7,10 @@ One place for everything it takes to run ShipItCon: the run-up plan, the venue a
 - **An event is one ShipItCon in one city**, on one date: *ShipItCon Belfast 2027*, *ShipItCon Dublin 2027*. Each event has its own run-up, venues and suppliers (several venues if needed: main, speaker dinner, after party), speakers, speaker dinner, schedule, budget, sponsors, partners, raffle prizes and attendees.
 - **A year groups its events.** `/years/2027` shows that year's events side by side, with the year's budget added up. The year comes from the event's date, so there's nothing extra to set up.
 - **Swag stock and lessons are shared** by every event and year.
-- **The Timeline** (on each event) lists everything with a date, month by month, with a line for today: run-up tasks by due date, partners and raffle prizes by their follow-up date, the speaker dinner, and the day itself.
+- **The Timeline** (on each event) lists everything with a date, month by month, with a line for today: run-up tasks by due date, partners and raffle prizes by their follow-up date, the speaker dinner, sponsor benefits by due date, and the day itself.
 - **Who's on it** is picked from the Team, on tasks, suppliers, speakers, sponsors, partners, raffle prizes and the speaker dinner. Whoever is put on something hears about it in their **Inbox** (top right, with the unread count).
 - **Tag someone** in any notes with their @username (`@tom`) and it lands in their Inbox with the words around it. Only new tags and new owners tell anyone, never your own doing, and an unknown @name is ignored. Notifications are in the app only for now.
+- **Sponsor benefits**: what each sponsor gets for their money, tracked until delivered. Sponsors shows a "what each tier gets" table (Headline, Gold, Silver, Bronze, In kind); each sponsor's page adds their tier's standard package as benefits, dated back from the event, which you then edit to match what was actually sold. Only sponsors who've said yes are owed anything. Late ones show on the dashboard, and every benefit is on the Timeline.
 - **The speaker dinner** (one per event): where, when, booked for how many and who's on it, then a guest list with each answer and dietary needs. "Add every confirmed speaker" fills it from Speakers; the page warns when more are coming than booked and lists dietary needs for the restaurant.
 
 ## Running locally

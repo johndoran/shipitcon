@@ -18,6 +18,29 @@
         <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
+    <section class="card" th:if="${item.id}">
+        <div class="page-head">
+            <div>
+                <h2>What they get</h2>
+                <p class="muted" th:text="${item.status.committed()} ? 'Tracked on Sponsor benefits until each is delivered.' : 'Not owed until they agree; set it up now if you like.'">Tracked</p>
+            </div>
+            <div class="actions">
+                <form th:action="@{${base} + '/' + ${item.id} + '/package'}" method="post">
+                    <button type="submit" class="btn btn-secondary btn-sm" th:text="'Add the standard ' + ${item.tier.label()} + ' package'">Add the standard package</button>
+                </form>
+                <a class="btn btn-secondary btn-sm" th:href="@{'/events/' + ${event.id} + '/benefits/new'(sponsorId=${item.id})}">+ Benefit</a>
+            </div>
+        </div>
+        <p class="empty-state" th:if="${sponsorBenefits.isEmpty()}"
+           th:text="'Nothing yet. The ' + ${item.tier.label()} + ' package is: ' + ${#strings.listJoin(standardPackage.![what], ', ')} + '.'">Nothing yet.</p>
+        <ul class="task-list" th:unless="${sponsorBenefits.isEmpty()}">
+            <li th:each="x : ${sponsorBenefits}" th:classappend="${x.settled} ? 'is-settled'">
+                <a th:href="@{'/events/' + ${event.id} + '/benefits/' + ${x.id}}" th:text="${x.what}">Logo on the website</a>
+                <span class="badge" th:classappend="${x.status.name() == 'DELIVERED'} ? 'badge-good' : 'badge-neutral'" th:text="${x.status.label()}">To do</span>
+                <span class="muted" th:classappend="${x.isLate(today)} ? 'late-label'" th:text="${x.isLate(today)} ? 'late, due ' + ${@fmt.day(x.dueOn)} : 'due ' + ${@fmt.day(x.dueOn)}">due</span>
+            </li>
+        </ul>
+    </section>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>
 </div>
 </body>

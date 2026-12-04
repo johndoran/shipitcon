@@ -62,6 +62,7 @@ public class EventController {
         model.addAttribute("status", status.status(event));
         model.addAttribute("outreach", status.outreach(event));
         model.addAttribute("dinner", status.dinner(event));
+        model.addAttribute("benefits", status.benefits(event));
         return "events/dashboard";
     }
 

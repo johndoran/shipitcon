@@ -40,7 +40,7 @@
            th:attr="aria-current=${module == 'timeline'} ? 'page'">Timeline</a>
         <a th:each="s : ${ {
                 {'tasks', 'Run-up'}, {'suppliers', 'Venue & suppliers'}, {'speakers', 'Speakers'}, {'dinner', 'Speaker dinner'},
-                {'schedule', 'Schedule'}, {'budget', 'Budget'}, {'sponsors', 'Sponsors'},
+                {'schedule', 'Schedule'}, {'budget', 'Budget'}, {'sponsors', 'Sponsors'}, {'benefits', 'Sponsor benefits'},
                 {'partners', 'Charity & partners'}, {'raffle', 'Raffle'},
                 {'attendees', 'Registration'}, {'swag', 'Swag stock'}, {'lessons', 'Lessons'} } }"
            th:href="@{${base} + '/' + ${s[0]}}" th:text="${s[1]}"
