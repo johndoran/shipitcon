@@ -1,6 +1,7 @@
 package com.shipitcon.service;
 
 import com.shipitcon.entity.Event;
+import com.shipitcon.entity.RunUpStep;
 import com.shipitcon.entity.Task;
 import org.junit.jupiter.api.Test;
 
@@ -20,7 +21,7 @@ class RunUpTest {
     @Test
     void everyMilestoneIsDatedBackFromTheFirstDay() {
         LocalDate start = LocalDate.of(2027, 9, 3);
-        List<Task> tasks = RunUp.missingTasks(event(start), List.of());
+        List<Task> tasks = RunUp.STARTING.missingTasks(event(start), List.of());
 
         assertThat(tasks).hasSize(RunUp.MILESTONES.size());
         for (int i = 0; i < tasks.size(); i++) {
@@ -34,7 +35,7 @@ class RunUpTest {
     @Test
     void theDayItselfAndTheWeekAfterAreIncluded() {
         LocalDate start = LocalDate.of(2027, 9, 3);
-        List<Task> tasks = RunUp.missingTasks(event(start), List.of());
+        List<Task> tasks = RunUp.STARTING.missingTasks(event(start), List.of());
 
         assertThat(tasks).anyMatch(t -> t.getDueOn().equals(start));
         assertThat(tasks).anyMatch(t -> t.getDueOn().isAfter(start));
@@ -52,7 +53,7 @@ class RunUpTest {
         Task existing = new Task();
         existing.setTitle("  " + RunUp.MILESTONES.get(0).title().toUpperCase() + " ");
 
-        List<Task> tasks = RunUp.missingTasks(event, List.of(existing));
+        List<Task> tasks = RunUp.STARTING.missingTasks(event, List.of(existing));
 
         assertThat(tasks).hasSize(RunUp.MILESTONES.size() - 1);
         assertThat(tasks).noneMatch(t -> t.getTitle().equals(RunUp.MILESTONES.get(0).title()));
@@ -61,19 +62,45 @@ class RunUpTest {
     @Test
     void addingTwiceAddsNothingTheSecondTime() {
         Event event = event(LocalDate.of(2027, 9, 3));
-        List<Task> first = RunUp.missingTasks(event, List.of());
+        List<Task> first = RunUp.STARTING.missingTasks(event, List.of());
 
-        assertThat(RunUp.missingTasks(event, first)).isEmpty();
+        assertThat(RunUp.STARTING.missingTasks(event, first)).isEmpty();
     }
 
     @Test
     void newTasksBelongToTheEventAndStartAsToDo() {
         Event event = event(LocalDate.of(2027, 9, 3));
 
-        assertThat(RunUp.missingTasks(event, List.of()))
+        assertThat(RunUp.STARTING.missingTasks(event, List.of()))
                 .allSatisfy(t -> {
                     assertThat(t.getEvent()).isSameAs(event);
                     assertThat(t.isDone()).isFalse();
                 });
+    }
+
+    @Test
+    void storedStepsGiveEachTaskToTheStepsPersonAndADuplicateTitleIsAddedOnce() {
+        com.shipitcon.team.Organiser tom = new com.shipitcon.team.Organiser();
+        RunUpStep speakers = step("Invite keynote speakers", com.shipitcon.domain.Area.SPEAKERS, 210, tom);
+        RunUpStep again = step(" invite KEYNOTE speakers", com.shipitcon.domain.Area.SPEAKERS, 200, null);
+        RunUpStep after = step("Send the photos round", com.shipitcon.domain.Area.GENERAL, -7, null);
+        LocalDate start = LocalDate.of(2027, 9, 3);
+
+        List<Task> tasks = RunUp.of(List.of(speakers, again, after)).missingTasks(event(start), List.of());
+
+        assertThat(tasks).extracting(Task::getTitle).containsExactly("Invite keynote speakers", "Send the photos round");
+        assertThat(tasks.get(0).getOwner()).isSameAs(tom);
+        assertThat(tasks.get(0).getDueOn()).isEqualTo(start.minusDays(210));
+        assertThat(tasks.get(1).getOwner()).isNull();
+        assertThat(tasks.get(1).getDueOn()).isEqualTo(start.plusDays(7));
+    }
+
+    private static RunUpStep step(String title, com.shipitcon.domain.Area area, int days, com.shipitcon.team.Organiser owner) {
+        RunUpStep s = new RunUpStep();
+        s.setTitle(title);
+        s.setArea(area);
+        s.setDaysBefore(days);
+        s.setOwner(owner);
+        return s;
     }
 }

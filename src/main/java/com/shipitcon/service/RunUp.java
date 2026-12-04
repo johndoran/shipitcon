@@ -2,7 +2,9 @@ package com.shipitcon.service;
 
 import com.shipitcon.domain.Area;
 import com.shipitcon.entity.Event;
+import com.shipitcon.entity.RunUpStep;
 import com.shipitcon.entity.Task;
+import com.shipitcon.team.Organiser;
 
 import java.util.Collection;
 import java.util.List;
@@ -11,14 +13,19 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * The standard run-up to a ShipItCon: what has to happen and how many days before the first day.
- * "Add the standard run-up" turns these into tasks dated from the event's start, skipping any whose title
- * the event already has, so pressing it twice (or after renaming the date) never duplicates.
- * Several come straight from the 2022 lessons (speaker point of contact, blank badge cards, sizes, no year on swag).
+ * A run-up plan: what has to happen, how many days before the first day, and who usually does it. The plan in use is
+ * edited in the app ({@code run_up_step}, the Run-up plan page); {@link #STARTING} is what changeset 008 put there.
+ * "Add the standard run-up" turns the steps into tasks dated from the event's start, given to the step's person,
+ * skipping any whose title the event already has, so pressing it twice (or after the plan changes) never duplicates.
+ * Several come straight from the 2022 lessons (speaker point of contact, blank badge cards, sizes, no year on swag). Pure.
  */
-public final class RunUp {
+public record RunUp(List<Milestone> milestones) {
 
-    public record Milestone(String title, Area area, int daysBefore) {
+    /** One step. {@code owner} may be null: nobody yet. */
+    public record Milestone(String title, Area area, int daysBefore, Organiser owner) {
+        public Milestone(String title, Area area, int daysBefore) {
+            this(title, area, daysBefore, null);
+        }
     }
 
     public static final List<Milestone> MILESTONES = List.of(
@@ -53,20 +60,29 @@ public final class RunUp {
             new Milestone("Send the charity what we raised, and thank the raffle donors", Area.CHARITY, -14)
     );
 
-    private RunUp() {
+    /** What changeset 008 seeded; {@code RunUpPlanTest} pins that the two agree. */
+    public static final RunUp STARTING = new RunUp(MILESTONES);
+
+    /** From the stored steps, in their order. */
+    public static RunUp of(Collection<RunUpStep> steps) {
+        return new RunUp(steps.stream()
+                .map(s -> new Milestone(s.getTitle(), s.getArea(), s.getDaysBefore() == null ? 0 : s.getDaysBefore(), s.getOwner()))
+                .toList());
     }
 
-    /** New tasks for every milestone the event doesn't already have a task of that title for, due in order. */
-    public static List<Task> missingTasks(Event event, Collection<Task> existing) {
+    /** New tasks for every step the event doesn't already have a task of that title for, due in order. */
+    public List<Task> missingTasks(Event event, Collection<Task> existing) {
         Set<String> have = existing.stream().map(t -> key(t.getTitle())).collect(Collectors.toSet());
-        return MILESTONES.stream()
-                .filter(m -> !have.contains(key(m.title())))
+        Set<String> adding = new java.util.HashSet<>();
+        return milestones.stream()
+                .filter(m -> !have.contains(key(m.title())) && adding.add(key(m.title())))
                 .map(m -> {
                     Task task = new Task();
                     task.setEvent(event);
                     task.setTitle(m.title());
                     task.setArea(m.area());
                     task.setDueOn(event.getStartsOn().minusDays(m.daysBefore()));
+                    task.setOwner(m.owner());
                     return task;
                 })
                 .toList();

@@ -46,6 +46,10 @@ import com.shipitcon.inbox.Notifications;
 import com.shipitcon.repository.DinnerGuestRepository;
 import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.service.RunUp;
+import com.shipitcon.entity.RunUpStep;
+import com.shipitcon.entity.RafflePrice;
+import com.shipitcon.repository.RunUpStepRepository;
+import com.shipitcon.repository.RafflePriceRepository;
 import com.shipitcon.service.SponsorPackages;
 import com.shipitcon.team.Organiser;
 import com.shipitcon.team.OrganiserRepository;
@@ -94,12 +98,17 @@ public class DataSeeder implements ApplicationRunner {
     private final OrganiserRepository organisers;
     private final Notifications notifications;
     private final Clock clock;
+    private final RunUpStepRepository steps;
+    private final RafflePriceRepository rafflePrices;
 
     public DataSeeder(EventRepository events, TaskRepository tasks, SupplierRepository suppliers, SpeakerRepository speakers,
                       ScheduleSlotRepository slots, BudgetLineRepository budget, SponsorRepository sponsors,
                       AttendeeRepository attendees, PartnerRepository partners, RafflePrizeRepository prizes,
                       SpeakerDinnerRepository dinners, DinnerGuestRepository guests, SponsorBenefitRepository benefits, Team team,
-                      OrganiserRepository organisers, Notifications notifications, Clock clock) {
+                      OrganiserRepository organisers, Notifications notifications, Clock clock,
+                      RunUpStepRepository steps, RafflePriceRepository rafflePrices) {
+        this.steps = steps;
+        this.rafflePrices = rafflePrices;
         this.dinners = dinners;
         this.benefits = benefits;
         this.guests = guests;
@@ -140,11 +149,20 @@ public class DataSeeder implements ApplicationRunner {
         event.setSpeakerTarget(10);
         events.save(event);
 
-        List<Task> runUp = RunUp.missingTasks(event, List.of());
+        // Sample split of the standard plan: speakers and the schedule to Tom, sponsors and the big calls to John, the rest to the EA
+        List<RunUpStep> plan = steps.findAllByOrderByDaysBeforeDescIdAsc();
+        plan.forEach(step -> step.setOwner(who(switch (step.getArea()) {
+            case SPEAKERS, SCHEDULE -> "tom";
+            case SPONSORS, GENERAL -> "john";
+            default -> "ea";
+        })));
+        steps.saveAll(plan);
+        RunUp standard = RunUp.of(plan);
+
+        List<Task> runUp = standard.missingTasks(event, List.of());
         runUp.stream().filter(t -> t.getDueOn().isBefore(today)).forEach(t -> t.setStatus(TaskStatus.DONE));
-        runUp.get(0).setOwner(who("john"));
-        runUp.get(1).setOwner(who("tom"));
         tasks.saveAll(runUp);
+        rafflePrices.saveAll(List.of(rafflePrice(event, 1, "10"), rafflePrice(event, 3, "20")));
         Task late = task(event, "Confirm the venue's AV spec", Area.VENUE, "tom", today.minusDays(3));
         Task soon = task(event, "Draft the sponsorship prospectus", Area.SPONSORS, null, today.plusDays(5));
         tasks.saveAll(List.of(late, soon));
@@ -252,7 +270,7 @@ public class DataSeeder implements ApplicationRunner {
         belfast.setTicketPrice(new BigDecimal("49"));
         belfast.setSpeakerTarget(5);
         events.save(belfast);
-        tasks.saveAll(RunUp.missingTasks(belfast, List.of()).stream()
+        tasks.saveAll(standard.missingTasks(belfast, List.of()).stream()
                 .peek(t -> t.setStatus(t.getDueOn().isBefore(today) ? TaskStatus.DONE : TaskStatus.TODO)).toList());
         suppliers.save(supplier(belfast, "Riverside Loft (sample)", SupplierCategory.VENUE, DealStatus.BOOKED, 160, "6000", null));
         budget.save(line(belfast, BudgetCategory.VENUE, "Venue hire", "6000", "6000", "3000"));
@@ -390,5 +408,13 @@ public class DataSeeder implements ApplicationRunner {
 
     private static BigDecimal money(String value) {
         return value == null ? null : new BigDecimal(value);
+    }
+
+    private static RafflePrice rafflePrice(Event event, int lines, String price) {
+        RafflePrice p = new RafflePrice();
+        p.setEvent(event);
+        p.setLines(lines);
+        p.setPrice(new BigDecimal(price));
+        return p;
     }
 }

@@ -7,14 +7,17 @@
     <div class="page-head">
         <div>
             <h1>Run-up</h1>
-            <p class="muted" th:text="${openCount} + ' open · ' + ${overdueCount} + ' overdue'">30 open · 2 overdue</p>
+            <p class="muted" th:text="(${who.isEmpty()} ? '' : 'Just one person: ') + ${openCount} + ' open · ' + ${overdueCount} + ' overdue'">30 open · 2 overdue</p>
         </div>
         <div class="actions">
+            <a class="btn btn-secondary" th:href="@{'/events/' + ${event.id} + '/plan'}">Edit the standard plan</a>
             <form th:action="@{${base} + '/run-up'}" method="post"><button type="submit" class="btn btn-secondary">Add the standard run-up</button></form>
             <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Task</a>
         </div>
     </div>
-    <p class="empty-state" th:if="${items.isEmpty()}">No tasks yet. <strong>Add the standard run-up</strong> for the usual milestones, dated back from the first day, or add your own.</p>
+    <nav th:replace="~{fragments :: whoFilter(${base}, null)}"></nav>
+    <p class="empty-state" th:if="${items.isEmpty() and !who.isEmpty()}">Nothing on this person's list. Pick someone on a task to give it to them.</p>
+    <p class="empty-state" th:if="${items.isEmpty() and who.isEmpty()}">No tasks yet. <strong>Add the standard run-up</strong> for the usual milestones, dated back from the first day, or add your own.</p>
     <table class="data-table" th:unless="${items.isEmpty()}">
         <thead><tr><th>Done</th><th>Task</th><th>Area</th><th>Owner</th><th>Due</th></tr></thead>
         <tbody>

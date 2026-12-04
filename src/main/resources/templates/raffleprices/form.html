@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit raffle price' : 'New raffle price'">Raffle price</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/raffle/prices', back='/events/' + ${event.id} + '/raffle'">
+    <h1 th:text="${item.id} ? 'Edit raffle price' : 'New raffle price'">Raffle price</h1>
+    <form th:action="@{|${base}/${item.id ?: 'new'}|}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('lines', 'Lines', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('price', 'For (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: formActions(${back})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this price')}"></form></th:block>
+</div>
+</body>
+</html>

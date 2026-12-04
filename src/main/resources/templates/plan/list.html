@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Standard run-up plan</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/plan'">
+    <div class="page-head">
+        <div>
+            <h1>Standard run-up plan</h1>
+            <p class="muted">What has to happen before every ShipItCon, when, and who does it. Agree it together and change it here; it's shared by every event. "Add the standard run-up" on an event's Run-up copies it in as tasks, given to whoever is on each step. Tasks already added don't change.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Step</a>
+    </div>
+    <p><a th:href="@{'/events/' + ${event.id} + '/tasks'}">← Run-up</a></p>
+    <p class="alert" th:if="${unowned > 0}" th:text="${unowned} == 1 ? '1 step has nobody on it yet.' : ${unowned} + ' steps have nobody on them yet.'">unowned</p>
+    <p class="empty-state" th:if="${items.isEmpty()}">No steps yet.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>When</th><th>Step</th><th>Area</th><th>Who</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${items}">
+            <td class="nowrap" th:text="${s.daysBefore == 0} ? 'On the day' : (${s.daysBefore < 0} ? (${-s.daysBefore} + (${s.daysBefore == -1} ? ' day after' : ' days after')) : (${s.daysBefore} == 1 ? '1 day before' : (${s.daysBefore >= 28} ? ${s.daysBefore / 7} + ' weeks before' : ${s.daysBefore} + ' days before')))">40 weeks before</td>
+            <td><a th:href="@{|${base}/${s.id}|}" th:text="${s.title}">Set the date and the budget</a></td>
+            <td th:text="${s.area.label()}">General</td>
+            <td th:text="${s.owner?.displayName} ?: '—'">John</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

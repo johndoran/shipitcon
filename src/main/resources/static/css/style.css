@@ -237,3 +237,7 @@ fieldset.field { border: 1px solid var(--color-border); border-radius: var(--rad
 .package-table th.center, .package-table td.center { text-align: center; }
 .task-list li.is-settled { opacity: .65; }
 .package-card { margin-top: 1.5rem; }
+
+.who-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 1rem}
+.raffle-setup{margin-bottom:1.5rem}
+.nowrap{white-space:nowrap}

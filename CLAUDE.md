@@ -7,7 +7,7 @@ ShipItCon HQ is the event-management app for ShipItCon, Phorest's engineering co
 - **`event` is one ShipItCon in one city on one date** ("ShipItCon Belfast 2027"). A year can have several. `city` is required; a blank name becomes `Event.suggestedName` ("ShipItCon <city> <year>").
 - **There is no year table.** The year is `startsOn`'s year (`Event.getYear()`); `Events.byYear` groups by it and `/years/{year}` (`YearController`) shows a year's events side by side, budget summed. Add a year table only when something has to be *stored* per year (a year-wide sponsor deal, say). Until then a sponsor or speaker at two events is a row on each.
 - Several venues per event are `supplier` rows with category `VENUE` (and dinner/after-party categories).
-- Rows that belong to an event implement `EventScoped` and cascade-delete with it. `swag_item`, `lesson` and `package_benefit` belong to no event.
+- Rows that belong to an event implement `EventScoped` and cascade-delete with it. `swag_item`, `lesson`, `package_benefit` and `run_up_step` belong to no event.
 
 ## Stack
 
@@ -25,7 +25,9 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
 - `domain/`: the enums for statuses, categories, tiers and areas. Each implements `Labelled`, and templates call `.label()`.
 - `entity/`: one per table. Rows that belong to one event implement `EventScoped`. `SwagItem` and `Lesson` are global, because stock and lessons carry over between events.
 - `service/`: the pure rules, each with a parameterised test. Keep logic here, not in controllers or templates.
-  - `RunUp`: the milestone plan, in days before the event. Adding it to an event is idempotent, matched by title.
+  - `RunUp`: a run-up plan, built from the `run_up_step` rows (`RunUpPlan.current()`): each step's title, area, days before the event and who usually does it. Edited on **Standard run-up plan** (`RunUpPlanController`, `/events/{id}/plan`, shared by every event, linked from Run-up); "Add the standard run-up" copies it into an event's tasks, given to the step's person, idempotent by title. Tasks already added don't change when the plan does. `RunUp.STARTING` is what changeset 008 seeded (pinned equal by `RunUpPlanAndRaffleTest`).
+  - `Who`: `?who=<username>` on Run-up and Timeline keeps one person's things (any case; blank keeps all). `fragments :: whoFilter` draws the Everyone / per-person buttons.
+  - `RafflePrices`: the cheapest mix of an event's `raffle_price` rows for exactly n lines ("5 lines: 3 for €20 + 2 × €10 = €40"), for the desk table on Raffle. Prices are per event (`RafflePriceController`, `/events/{id}/raffle/prices`); "Use the 2026 prices" adds €10 a line and 3 for €20. The raffle's causes are the event's charity partners not declined.
   - `BudgetSummary`: expected cost per line is committed, else quoted, never below paid. Sponsor income counts only agreed, invoiced and paid sponsors; prospects and contacted ones are pipeline. Ticket income is paid tickets × ticket price.
   - `ScheduleCheck`: flags a slot that ends before it starts, two slots overlapping in a room (a blank room is "Main stage"), the same speaker double-booked, and an unconfirmed speaker on a talk, keynote or panel. Slots that only touch are fine.
   - `Outreach`: partners and raffle prizes. Charities agreed, prize value (promised and in hand only), and **to chase**: not settled, with a follow-up date of today or earlier. "Settled" is `OutreachStatus.settled()` (agreed, declined) and `PrizeStatus.settled()` (in hand, declined).
@@ -51,7 +53,7 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
 - A rule change ships with its test change. Unit tests sit beside the rule; `AppTest` is the integration suite (MockMvc, whole app, H2).
 - Colours are `:root` tokens in `static/css/style.css`, redefined for dark mode. Never hardcode a hex.
 - No inline `<script>` and no `on*=` attributes (CSP). Put script in `static/js/app.js`.
-- New schema goes in a new changeset. Never edit an applied one. SQL must run on both H2 (MySQL mode) and MySQL.
+- New schema goes in a new changeset. Never edit an applied one. SQL must run on both H2 (MySQL mode) and MySQL; mind MySQL reserved words as column names (`raffle_price.line_count`, not `lines`).
 - `DataSeeder` (local profile) seeds every module, so new UI should get seed data too.
 - Data from Notion pages about people stays out of this repo. The lessons in changeset 002 are from the ShipItCon 2022 retro notes.
 - Wording: an event is "an event", never "an edition".

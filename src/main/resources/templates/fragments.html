@@ -32,6 +32,17 @@
     <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
 </div>
 
+<!-- "Who's on it" filter: Everyone, then one link per person on the Team. `url` is the page; `who` the current username. -->
+<nav th:fragment="whoFilter(url, extra)" class="who-filter" aria-label="Whose things to show">
+    <span class="muted">Show:</span>
+    <a class="btn btn-sm" th:classappend="${who.isEmpty()} ? 'btn-primary' : 'btn-secondary'"
+       th:attr="aria-current=${who.isEmpty()} ? 'true'" th:href="@{${url}(show=${extra})}">Everyone</a>
+    <a th:each="o : ${organisers}" class="btn btn-sm"
+       th:classappend="${who == #strings.toLowerCase(o.username)} ? 'btn-primary' : 'btn-secondary'"
+       th:attr="aria-current=${who == #strings.toLowerCase(o.username)} ? 'true'"
+       th:href="@{${url}(who=${o.username},show=${extra})}" th:text="${o.displayName}">Tom</a>
+</nav>
+
 <div th:fragment="checkField(name, label)" class="field check">
     <label><input type="checkbox" th:field="*{__${name}__}"> <span th:text="${label}">Label</span></label>
 </div>

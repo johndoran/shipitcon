@@ -5,7 +5,9 @@ import com.shipitcon.domain.TaskStatus;
 import com.shipitcon.entity.Event;
 import com.shipitcon.entity.Task;
 import com.shipitcon.repository.TaskRepository;
-import com.shipitcon.service.RunUp;
+import com.shipitcon.service.RunUpPlan;
+import com.shipitcon.service.Who;
+import com.shipitcon.team.Team;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -24,10 +26,14 @@ import java.util.List;
 public class TaskController extends ScopedCrudController<Task> {
 
     private final Clock clock;
+    private final RunUpPlan plan;
+    private final Team team;
 
-    public TaskController(Events events, TaskRepository repository, Clock clock) {
+    public TaskController(Events events, TaskRepository repository, Clock clock, RunUpPlan plan, Team team) {
         super(events, "tasks", repository, Sort.by("dueOn", "id"), Task::new);
         this.clock = clock;
+        this.plan = plan;
+        this.team = team;
     }
 
     @Override
@@ -51,6 +57,12 @@ public class TaskController extends ScopedCrudController<Task> {
     protected void addListData(Event event, List<Task> items, Model model) {
         LocalDate today = LocalDate.now(clock);
         model.addAttribute("today", today);
+        // ?who=<username>: just what one person is on
+        String who = currentParam("who");
+        items = Who.keep(items, who);
+        model.addAttribute("items", items);
+        model.addAttribute("who", who == null ? "" : who.trim().toLowerCase(java.util.Locale.ROOT));
+        model.addAttribute("organisers", team.everyone());
         model.addAttribute("overdueCount", items.stream().filter(t -> t.isOverdue(today)).count());
         model.addAttribute("openCount", items.stream().filter(t -> !t.isDone()).count());
     }
@@ -64,7 +76,7 @@ public class TaskController extends ScopedCrudController<Task> {
     /** Adds the standard run-up's milestones the edition doesn't have yet, dated back from its start. */
     @PostMapping("/run-up")
     public String addRunUp(@ModelAttribute(name = "event", binding = false) Event event, RedirectAttributes redirect) {
-        List<Task> missing = RunUp.missingTasks(event, repository.findByEventId(event.getId(), Sort.unsorted()));
+        List<Task> missing = plan.current().missingTasks(event, repository.findByEventId(event.getId(), Sort.unsorted()));
         repository.saveAll(missing);
         redirect.addFlashAttribute("flash", missing.isEmpty()
                 ? "You already have every task in the standard run-up."
@@ -78,5 +90,11 @@ public class TaskController extends ScopedCrudController<Task> {
         task.setStatus(task.isDone() ? TaskStatus.TODO : TaskStatus.DONE);
         repository.save(task);
         return redirectToList(event);
+    }
+
+    static String currentParam(String name) {
+        return org.springframework.web.context.request.RequestContextHolder.getRequestAttributes()
+                instanceof org.springframework.web.context.request.ServletRequestAttributes attrs
+                ? attrs.getRequest().getParameter(name) : null;
     }
 }

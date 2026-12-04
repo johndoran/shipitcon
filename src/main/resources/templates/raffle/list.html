@@ -11,6 +11,47 @@
         </div>
         <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Prize</a>
     </div>
+    <div class="dashboard-grid raffle-setup">
+        <section class="card">
+            <div class="page-head">
+                <h2>Prices</h2>
+                <div class="actions">
+                    <form th:if="${prices.isEmpty()}" th:action="@{${base} + '/use-2026-prices'}" method="post">
+                        <button type="submit" class="btn btn-secondary btn-sm">Use the 2026 prices</button>
+                    </form>
+                    <a class="btn btn-secondary btn-sm" th:href="@{${base} + '/prices/new'}">+ Price</a>
+                </div>
+            </div>
+            <p class="empty-state" th:if="${prices.isEmpty()}">No prices yet. 2026 was €10 a line or 3 lines for €20.</p>
+            <ul class="task-list" th:unless="${prices.isEmpty()}">
+                <li th:each="p : ${prices}"><a th:href="@{${base} + '/prices/' + ${p.id}}"
+                       th:text="(${p.lines} == 1 ? '1 line' : ${p.lines} + ' lines') + ' for ' + ${@fmt.eur(p.price)}">1 line for €10</a></li>
+            </ul>
+            <details th:unless="${quotes.isEmpty()}">
+                <summary>What to charge, for the desk</summary>
+                <table class="data-table">
+                    <thead><tr><th class="num">Lines</th><th class="num">Charge</th><th>As</th></tr></thead>
+                    <tbody>
+                    <tr th:each="q : ${quotes}">
+                        <td class="num" th:text="${q.lines()}">5</td>
+                        <td class="num" th:text="${@fmt.eur(q.total())}">€40</td>
+                        <td class="muted" th:text="${q.how()}">3 for €20 + 2 × €10</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </details>
+        </section>
+        <section class="card">
+            <h2>Where the money goes</h2>
+            <p class="empty-state" th:if="${causes.isEmpty()}">No charity yet. Add one under Charity &amp; partners and it shows here.</p>
+            <ul class="task-list" th:unless="${causes.isEmpty()}">
+                <li th:each="c : ${causes}"><a th:href="@{'/events/' + ${event.id} + '/partners/' + ${c.id}}" th:text="${c.name}">Charity</a>
+                    <span class="badge" th:classappend="${c.status.name() == 'AGREED'} ? 'badge-good' : 'badge-neutral'" th:text="${c.status.label()}">Agreed</span></li>
+            </ul>
+        </section>
+    </div>
+
+    <h2>Prizes</h2>
     <p class="empty-state" th:if="${items.isEmpty()}">No prizes yet. Sponsors are the first to ask; local businesses next. Give each a follow-up date and it shows on the Timeline.</p>
     <table class="data-table" th:unless="${items.isEmpty()}">
         <thead><tr><th>Prize</th><th>From</th><th>Status</th><th class="num">Worth</th><th>Who's on it</th><th>Follow up</th><th>Winner</th></tr></thead>

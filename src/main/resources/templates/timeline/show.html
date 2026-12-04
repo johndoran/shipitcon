@@ -10,11 +10,12 @@
             <p class="muted" th:text="${t.open()} + ' to do · ' + ${t.late()} + ' late' + (${t.undated()} > 0 ? ' · ' + ${t.undated()} + ' with no date (not shown)' : '')">counts</p>
         </div>
         <div class="actions">
-            <a class="btn btn-secondary" th:href="@{${base} + '/timeline'(show=${showAll} ? null : 'all')}"
+            <a class="btn btn-secondary" th:href="@{${base} + '/timeline'(show=${showAll} ? null : 'all',who=${who.isEmpty()} ? null : ${who})}"
                th:text="${showAll} ? 'Hide what\'s done' : 'Show what\'s done'">Show what's done</a>
         </div>
     </div>
     <p class="muted">Run-up tasks by when they're due, partners and raffle prizes by when to follow up, and the day itself. Change a date on its own page and it moves here.</p>
+    <nav th:replace="~{fragments :: whoFilter(${base} + '/timeline', ${showAll} ? 'all' : null)}"></nav>
     <p class="empty-state" th:if="${months.isEmpty()}">Nothing dated yet.</p>
     <section class="card timeline-month" th:each="m : ${months}">
         <h2 th:text="${@fmt.month(m.month())}">September 2027</h2>
