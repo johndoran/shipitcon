@@ -6,7 +6,9 @@ import com.shipitcon.domain.PartnerKind;
 import com.shipitcon.domain.PrizeStatus;
 import com.shipitcon.domain.TaskStatus;
 import com.shipitcon.entity.Event;
+import com.shipitcon.entity.SpeakerDinner;
 import com.shipitcon.entity.Task;
+import com.shipitcon.team.Organiser;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;
@@ -113,5 +115,33 @@ class TimelineTest {
                 List.of(task("Early May", LocalDate.of(2027, 5, 2), TaskStatus.TODO)), List.of(), List.of());
 
         assertThat(t.months(TODAY, false).get(0).todayAt()).isEqualTo(1);
+    }
+
+    @Test
+    void theSpeakerDinnerIsADateInTheDiaryWithItsOwnerNamed() {
+        SpeakerDinner dinner = new SpeakerDinner();
+        dinner.setVenue("Ember Grill");
+        dinner.setDinnerOn(LocalDate.of(2027, 9, 2));
+        Organiser ea = new Organiser();
+        ea.setDisplayName("EA");
+        dinner.setOwner(ea);
+        Task owned = task("Book the venue", LocalDate.of(2027, 9, 2), TaskStatus.TODO);
+        owned.setOwner(ea);
+
+        Timeline t = Timeline.of(event(LocalDate.of(2027, 9, 3), null), TODAY, List.of(owned), List.of(), List.of(), dinner);
+
+        assertThat(t.entries()).extracting(Timeline.Entry::kind)
+                .containsExactly(Timeline.Kind.DINNER, Timeline.Kind.TASK, Timeline.Kind.EVENT);
+        assertThat(t.entries().get(0).title()).isEqualTo("Speaker dinner at Ember Grill");
+        assertThat(t.entries()).extracting(Timeline.Entry::owner).containsExactly("EA", "EA", null);
+        assertThat(t.open()).as("the dinner is a date, not a to-do").isEqualTo(1);
+        assertThat(t.months(TODAY, true).get(0).entries()).hasSize(3);
+    }
+
+    @Test
+    void aDinnerWithNoDateIsNotOnIt() {
+        SpeakerDinner dinner = new SpeakerDinner();
+        Timeline t = Timeline.of(event(LocalDate.of(2027, 9, 3), null), TODAY, List.of(), List.of(), List.of(), dinner);
+        assertThat(t.entries()).extracting(Timeline.Entry::kind).containsExactly(Timeline.Kind.EVENT);
     }
 }

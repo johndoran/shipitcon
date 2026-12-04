@@ -16,7 +16,7 @@
             <div th:replace="~{fragments :: checkField('badgePrinted', 'Badge printed')}"></div>
             <div th:replace="~{fragments :: checkField('checkedIn', 'Checked in')}"></div>
         </fieldset>
-        <div th:replace="~{fragments :: longField('notes', 'Notes (dietary needs, access)')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes (dietary needs, access)')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>

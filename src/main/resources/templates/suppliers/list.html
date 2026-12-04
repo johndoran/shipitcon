@@ -18,7 +18,7 @@
             <thead><tr><th>Name</th><th>Status</th><th>Contact</th><th class="num">Capacity</th><th class="num">Quote</th><th>Notes</th></tr></thead>
             <tbody>
             <tr th:each="s : ${g.value}" th:classappend="${s.status.name() == 'PASSED'} ? 'row-done'">
-                <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">The Round Room</a></td>
+                <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">The Round Room</a><span class="muted block" th:if="${s.owner}" th:text="'On it: ' + ${s.owner.displayName}">On it: Tom</span></td>
                 <td><span class="badge" th:classappend="${s.status.name() == 'BOOKED'} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Booked</span></td>
                 <td><span th:text="${s.contactName} ?: '—'">Name</span><br th:if="${s.contactEmail}">
                     <a th:if="${s.contactEmail}" th:href="'mailto:' + ${s.contactEmail}" th:text="${s.contactEmail}">email</a>

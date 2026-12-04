@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>The speaker dinner</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/dinner'">
+    <h1>The speaker dinner</h1>
+    <p class="explain">Usually the night before. The restaurant is a supplier too (category "Speaker dinner") if you want its quote in the budget.</p>
+    <form th:action="@{${base} + '/details'}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('venue', 'Where', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('dinnerOn', 'Date', 'date')}"></div>
+        <div th:replace="~{fragments :: textField('startsAt', 'Time', 'time')}"></div>
+        <div th:replace="~{fragments :: textField('tableFor', 'Booked for (people)', 'number')}"></div>
+        <div th:replace="~{fragments :: choiceField('status', 'Booking', ${statuses})}"></div>
+        <div th:replace="~{fragments :: ownerField('Who\'s on it')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+</div>
+</body>
+</html>

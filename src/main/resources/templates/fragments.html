@@ -38,5 +38,26 @@
 </form>
 
 <span th:fragment="badge(value, tone)" class="badge" th:classappend="'badge-' + ${tone}" th:text="${value.label()}">Status</span>
+
+<!-- "Who's on it": someone on the Team, or nobody. Sent as ownerId; whoever's picked hears in their inbox. -->
+<div th:fragment="ownerField(label)" class="field" th:classappend="${#fields.hasErrors('owner')} ? 'has-error'">
+    <label for="ownerId" th:text="${label}">Who's on it</label>
+    <select id="ownerId" name="ownerId">
+        <option value="">Nobody yet</option>
+        <option th:each="o : ${organisers}" th:value="${o.id}" th:text="${o.displayName}"
+                th:selected="${item.owner != null and item.owner.id == o.id}">John</option>
+    </select>
+    <small class="muted">They'll see it in their inbox.</small>
+    <p class="error" th:if="${#fields.hasErrors('owner')}" th:errors="*{owner}">Error</p>
+</div>
+
+<!-- Notes where @username tags someone on the Team. -->
+<div th:fragment="notesField(name, label)" class="field wide" th:classappend="${#fields.hasErrors('__${name}__')} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Notes</label>
+    <textarea th:field="*{__${name}__}" rows="4"></textarea>
+    <small class="muted" th:if="${organisers != null and !organisers.isEmpty()}">Tag someone and they'll see it in their inbox:
+        <th:block th:each="o, i : ${organisers}"><code th:text="'@' + ${o.username}">@john</code><span th:unless="${i.last}">, </span></th:block></small>
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
+</div>
 </body>
 </html>

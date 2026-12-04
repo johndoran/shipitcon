@@ -9,6 +9,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import com.shipitcon.team.Organiser;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -20,7 +21,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class Speaker implements EventScoped {
+public class Speaker implements EventScoped, Owned, HasNotes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,6 +29,10 @@ public class Speaker implements EventScoped {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Event event;
+
+    /** Who on the Team is on it. Loaded with the row: lists show the name, outside a transaction. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Organiser owner;
 
     @NotBlank
     @Size(max = 200)
@@ -74,5 +79,10 @@ public class Speaker implements EventScoped {
     /** Confirmed and travelling, with the flight or hotel still to book. */
     public boolean isTravelOutstanding() {
         return isConfirmed() && travelNeeded && !(travelBooked && hotelBooked);
+    }
+
+    @Override
+    public String describe() {
+        return "speaker " + name;
     }
 }

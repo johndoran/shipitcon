@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Speaker dinner</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/dinner', s=${summary}">
+    <div class="page-head">
+        <div>
+            <h1>Speaker dinner</h1>
+            <p class="muted" th:if="${dinner == null}">Not set up yet. Add where and when, then the guest list.</p>
+            <p class="muted" th:if="${dinner != null}"
+               th:text="(${dinner.venue} ?: 'Venue to pick') + ' · ' + ${@fmt.day(dinner.dinnerOn)} + (${dinner.startsAt} != null ? ', ' + ${@fmt.time(dinner.startsAt)} : '') + ' · ' + ${dinner.status.label()} + (${dinner.owner} != null ? ' · On it: ' + ${dinner.owner.displayName} : '')">Ember Grill · Thu 2 Sep 2027, 19:30 · Booked · On it: EA</p>
+        </div>
+        <div class="actions">
+            <a class="btn btn-secondary" th:href="@{${base} + '/details'}" th:text="${dinner == null} ? 'Set up the dinner' : 'Edit the dinner'">Edit the dinner</a>
+            <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Guest</a>
+        </div>
+    </div>
+
+    <div class="tiles">
+        <div class="tile" th:classappend="${s.overBooking()} ? 'tile-warn'">
+            <span class="tile-label">Coming</span>
+            <span class="tile-value" th:text="${s.coming()}">4</span>
+            <span class="tile-note" th:if="${dinner != null and dinner.tableFor != null}"
+                  th:text="${s.overBooking()} ? 'More than the ' + ${dinner.tableFor} + ' booked' : 'Booked for ' + ${dinner.tableFor}">Booked for 8</span>
+        </div>
+        <div class="tile">
+            <span class="tile-label">Waiting to hear</span>
+            <span class="tile-value" th:text="${s.waiting()}">1</span>
+            <span class="tile-note" th:if="${s.notAsked() > 0}" th:text="${s.notAsked()} + ' not asked yet'">2 not asked yet</span>
+        </div>
+        <div class="tile">
+            <span class="tile-label">Not coming</span>
+            <span class="tile-value" th:text="${s.notComing()}">1</span>
+        </div>
+    </div>
+
+    <div class="card" th:unless="${s.speakersNotOnList().isEmpty()}">
+        <p class="alert" th:text="${s.speakersNotOnList().size()} == 1 ? '1 confirmed speaker isn\'t on the list.' : ${s.speakersNotOnList().size()} + ' confirmed speakers aren\'t on the list.'">2 confirmed speakers aren't on the list.</p>
+        <p class="muted" th:text="${#strings.listJoin(s.speakersNotOnList().![name], ', ')}">Ben Okafor</p>
+        <form th:action="@{${base} + '/invite-speakers'}" method="post">
+            <button type="submit" class="btn btn-secondary btn-sm">Add every confirmed speaker</button>
+        </form>
+    </div>
+
+    <div class="card" th:unless="${s.dietary().isEmpty()}">
+        <h2>For the restaurant</h2>
+        <p class="muted">Dietary needs of everyone coming or still to answer.</p>
+        <ul class="task-list"><li th:each="d : ${s.dietary()}" th:text="${d}">Ada Byrne: vegetarian</li></ul>
+    </div>
+
+    <p class="empty-state" th:if="${items.isEmpty()}">Nobody on the list yet. "Add every confirmed speaker" fills it from Speakers; add plus ones, organisers and sponsors by hand.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Guest</th><th>Why they're there</th><th>Answer</th><th>Dietary</th></tr></thead>
+        <tbody>
+        <tr th:each="g : ${items}" th:classappend="${g.rsvp.name() == 'NO'} ? 'row-done'">
+            <td><a th:href="@{${base} + '/' + ${g.id}}" th:text="${g.name}">Ada Byrne</a></td>
+            <td th:text="${g.role.label()}">Speaker</td>
+            <td><span class="badge" th:classappend="${g.rsvp.name() == 'YES'} ? 'badge-good' : (${g.rsvp.name() == 'INVITED'} ? 'badge-info' : 'badge-neutral')" th:text="${g.rsvp.label()}">Coming</span></td>
+            <td th:text="${g.dietary} ?: '—'">Vegetarian</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

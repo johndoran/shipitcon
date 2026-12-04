@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import com.shipitcon.team.Organiser;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -25,7 +26,7 @@ import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
-public class Supplier implements EventScoped {
+public class Supplier implements EventScoped, Owned, HasNotes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -33,6 +34,10 @@ public class Supplier implements EventScoped {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Event event;
+
+    /** Who on the Team is on it. Loaded with the row: lists show the name, outside a transaction. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Organiser owner;
 
     @NotBlank
     @Size(max = 200)
@@ -66,4 +71,9 @@ public class Supplier implements EventScoped {
 
     @Size(max = 2000)
     private String notes;
+
+    @Override
+    public String describe() {
+        return name;
+    }
 }

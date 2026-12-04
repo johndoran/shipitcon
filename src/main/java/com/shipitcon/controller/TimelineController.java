@@ -3,6 +3,7 @@ package com.shipitcon.controller;
 import com.shipitcon.entity.Event;
 import com.shipitcon.repository.PartnerRepository;
 import com.shipitcon.repository.RafflePrizeRepository;
+import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.repository.TaskRepository;
 import com.shipitcon.service.Timeline;
 import org.springframework.data.domain.Sort;
@@ -24,9 +25,12 @@ public class TimelineController {
     private final TaskRepository tasks;
     private final PartnerRepository partners;
     private final RafflePrizeRepository prizes;
+    private final SpeakerDinnerRepository dinners;
     private final Clock clock;
 
-    public TimelineController(Events events, TaskRepository tasks, PartnerRepository partners, RafflePrizeRepository prizes, Clock clock) {
+    public TimelineController(Events events, TaskRepository tasks, PartnerRepository partners, RafflePrizeRepository prizes,
+                              SpeakerDinnerRepository dinners, Clock clock) {
+        this.dinners = dinners;
         this.events = events;
         this.tasks = tasks;
         this.partners = partners;
@@ -43,7 +47,8 @@ public class TimelineController {
         Timeline timeline = Timeline.of(event, today,
                 tasks.findByEventId(eventId, Sort.unsorted()),
                 partners.findByEventId(eventId, Sort.unsorted()),
-                prizes.findByEventId(eventId, Sort.unsorted()));
+                prizes.findByEventId(eventId, Sort.unsorted()),
+                dinners.findByEventId(eventId).orElse(null));
         model.addAttribute("event", event);
         model.addAttribute("module", "timeline");
         model.addAttribute("timeline", timeline);

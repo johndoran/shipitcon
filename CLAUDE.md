@@ -29,12 +29,19 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
   - `BudgetSummary`: expected cost per line is committed, else quoted, never below paid. Sponsor income counts only agreed, invoiced and paid sponsors; prospects and contacted ones are pipeline. Ticket income is paid tickets × ticket price.
   - `ScheduleCheck`: flags a slot that ends before it starts, two slots overlapping in a room (a blank room is "Main stage"), the same speaker double-booked, and an unconfirmed speaker on a talk, keynote or panel. Slots that only touch are fine.
   - `Outreach`: partners and raffle prizes. Charities agreed, prize value (promised and in hand only), and **to chase**: not settled, with a follow-up date of today or earlier. "Settled" is `OutreachStatus.settled()` (agreed, declined) and `PrizeStatus.settled()` (in hand, declined).
-  - `Timeline`: every dated thing on an event (tasks by due date, partners and prizes by follow-up date, the event's own first and last day), sorted by date. **Late** means not done and before today; undated things are counted, not shown. `months()` groups the entries and places the today line.
+  - `Timeline`: every dated thing on an event (tasks by due date, partners and prizes by follow-up date, the speaker dinner, the event's own first and last day), sorted by date. **Late** means not done and before today; the event and the dinner are fixed dates (`Kind.isFixed`), never late or open. Undated things are counted, not shown. `months()` groups the entries and places the today line.
+  - `DinnerSummary`: the speaker dinner's guests by answer; dietary needs of those coming or still to answer; **over the booking** when more are coming than `tableFor`; confirmed speakers not on the list, matched by the speaker link, else by name (any case).
   - `EventStatus`: everything else the dashboard shows.
 - `controller/`:
   - `CrudController` / `ScopedCrudController` give each module list, new, edit and delete under `/events/{eventId}/<module>`.
   - **Every `event` and `item` handler parameter is `@ModelAttribute(binding = false)`.** Without that, request parameters and the `{id}` path variable bind onto the event, and a POSTed `id=` could move a row to another event. `AppTest` pins this; keep it when adding a module.
   - The InitBinder also disallows `id` and `event`.
+- `inbox/`: telling people.
+  - **"Who's on it" is an `Organiser`**, not text: entities implementing `Owned` have an EAGER `owner`, sent from the form as `ownerId` (`fragments :: ownerField`) and resolved in `CrudController.pickOwner`; `owner` is never bound directly.
+  - `Mentions` (pure) finds @username tags; not after a letter, digit, dot or @, so emails never tag.
+  - `Notifications.afterSave` runs after every module save: it tells a new owner ("<who> put you on <what>") and anyone newly tagged in the notes, never the person saving, once each, ignoring unknown names. "Before" is captured when the row is loaded, before the form binds onto it. `EventScoped.describe()` names the row in the message.
+  - The inbox is in-app only. Email or Slack would hang off `Notifications.send`.
+- The speaker dinner is two controllers on `/events/{id}/dinner`: `DinnerController` (the guest list, a normal module) and `DinnerDetailsController` (`/details` for the one `speaker_dinner` row, `/invite-speakers`). A guest's `speakerId` must be one of this event's speakers.
 - `templates/fragments.html`: the form-field fragments. Don't name a fragment after an HTML tag (`input`, `select`); Thymeleaf reads that as a markup selector.
 
 ## Rules

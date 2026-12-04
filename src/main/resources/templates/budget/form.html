@@ -11,7 +11,7 @@
         <div th:replace="~{fragments :: textField('quoted', 'Quoted (€)', 'number')}"></div>
         <div th:replace="~{fragments :: textField('committed', 'Committed (€)', 'number')}"></div>
         <div th:replace="~{fragments :: textField('paid', 'Paid (€)', 'number')}"></div>
-        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this cost')}"></form></th:block>

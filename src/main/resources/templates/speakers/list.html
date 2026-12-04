@@ -20,7 +20,7 @@
         <thead><tr><th>Speaker</th><th>Talk</th><th>Status</th><th>Travel</th><th>Hotel</th><th>Arriving</th><th>Thanked</th></tr></thead>
         <tbody>
         <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
-            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Ada</a>
+            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Ada</a><span class="muted block" th:if="${s.owner}" th:text="'On it: ' + ${s.owner.displayName}">On it: Tom</span>
                 <span class="muted block" th:if="${s.company}" th:text="${s.company}">Company</span></td>
             <td th:text="${s.talkTitle} ?: '—'">Talk</td>
             <td><span class="badge" th:classappend="${s.confirmed} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Confirmed</span></td>

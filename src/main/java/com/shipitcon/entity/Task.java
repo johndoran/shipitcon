@@ -10,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import com.shipitcon.team.Organiser;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -23,7 +24,7 @@ import java.time.LocalDate;
 @Entity
 @Getter
 @Setter
-public class Task implements EventScoped {
+public class Task implements EventScoped, Owned, HasNotes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -31,6 +32,10 @@ public class Task implements EventScoped {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Event event;
+
+    /** Who on the Team is on it. Loaded with the row: lists show the name, outside a transaction. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Organiser owner;
 
     @NotBlank
     @Size(max = 300)
@@ -40,8 +45,6 @@ public class Task implements EventScoped {
     @Enumerated(EnumType.STRING)
     private Area area = Area.GENERAL;
 
-    @Size(max = 100)
-    private String owner;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate dueOn;
@@ -60,5 +63,10 @@ public class Task implements EventScoped {
     /** Not done and due before today. */
     public boolean isOverdue(LocalDate today) {
         return !isDone() && dueOn != null && dueOn.isBefore(today);
+    }
+
+    @Override
+    public String describe() {
+        return "the task “" + title + "”";
     }
 }

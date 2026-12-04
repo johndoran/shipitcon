@@ -23,6 +23,9 @@
         </ul>
     </details>
     <div class="topbar-person" th:if="${personName != null}">
+        <a th:href="@{/inbox}" th:classappend="${module == 'inbox'} ? 'active'"
+           th:text="${inboxUnread != null and inboxUnread > 0} ? 'Inbox (' + ${inboxUnread} + ')' : 'Inbox'"
+           th:attr="aria-label=${inboxUnread != null and inboxUnread > 0} ? 'Inbox, ' + ${inboxUnread} + ' unread' : 'Inbox'">Inbox</a>
         <a th:href="@{/team}" th:classappend="${module == 'team'} ? 'active'">Team</a>
         <span th:text="${personName}">John</span>
         <form th:action="@{/logout}" method="post"><button type="submit" class="link-button">Sign out</button></form>
@@ -36,7 +39,7 @@
         <a th:href="@{${base} + '/timeline'}" th:classappend="${module == 'timeline'} ? 'active'"
            th:attr="aria-current=${module == 'timeline'} ? 'page'">Timeline</a>
         <a th:each="s : ${ {
-                {'tasks', 'Run-up'}, {'suppliers', 'Venue & suppliers'}, {'speakers', 'Speakers'},
+                {'tasks', 'Run-up'}, {'suppliers', 'Venue & suppliers'}, {'speakers', 'Speakers'}, {'dinner', 'Speaker dinner'},
                 {'schedule', 'Schedule'}, {'budget', 'Budget'}, {'sponsors', 'Sponsors'},
                 {'partners', 'Charity & partners'}, {'raffle', 'Raffle'},
                 {'attendees', 'Registration'}, {'swag', 'Swag stock'}, {'lessons', 'Lessons'} } }"

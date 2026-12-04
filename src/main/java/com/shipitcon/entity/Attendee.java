@@ -20,7 +20,7 @@ import lombok.Setter;
 @Entity
 @Getter
 @Setter
-public class Attendee implements EventScoped {
+public class Attendee implements EventScoped, HasNotes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,4 +54,9 @@ public class Attendee implements EventScoped {
 
     @Size(max = 1000)
     private String notes;
+
+    @Override
+    public String describe() {
+        return "attendee " + name;
+    }
 }

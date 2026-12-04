@@ -8,7 +8,8 @@ import java.util.List;
 import java.util.Map;
 
 /** Every page's header lists the events by year, to switch between them. */
-@ControllerAdvice(assignableTypes = {EventController.class, CrudController.class, YearController.class, TimelineController.class})
+@ControllerAdvice(assignableTypes = {EventController.class, CrudController.class, YearController.class, TimelineController.class,
+        DinnerDetailsController.class, com.shipitcon.inbox.InboxController.class})
 public class NavAdvice {
 
     private final Events events;

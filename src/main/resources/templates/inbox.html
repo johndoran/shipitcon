@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Inbox</title></head>
+<body>
+<div layout:fragment="content">
+    <div class="page-head">
+        <div>
+            <h1>Inbox</h1>
+            <p class="muted">When someone puts you on something, or tags you with your @username in its notes.</p>
+        </div>
+        <form th:if="${inboxUnread > 0}" th:action="@{/inbox/read-all}" method="post">
+            <button type="submit" class="btn btn-secondary">Mark all read</button>
+        </form>
+    </div>
+    <p class="empty-state" th:if="${notifications.isEmpty()}">Nothing yet. When someone puts you on a task, a speaker or a partner, or tags you in a note, it lands here.</p>
+    <ul class="inbox" th:unless="${notifications.isEmpty()}">
+        <li th:each="n : ${notifications}" class="inbox-item" th:classappend="${n.unread} ? 'is-unread'">
+            <form th:action="@{/inbox/{id}/open(id=${n.id})}" method="post">
+                <button type="submit" class="inbox-open">
+                    <span class="visually-hidden" th:if="${n.unread}">Unread: </span>
+                    <span class="inbox-message" th:text="${n.message}">Tom put you on the task “Book the venue”</span>
+                    <span class="muted inbox-when" th:text="${@fmt.when(n.createdAt)}">Fri 3 Dec, 14:05</span>
+                </button>
+            </form>
+        </li>
+    </ul>
+</div>
+</body>
+</html>

@@ -20,7 +20,7 @@
             <td th:text="${r.donor} ?: '—'">Example Cloud</td>
             <td><span class="badge" th:classappend="${r.status.name() == 'RECEIVED'} ? 'badge-good' : (${r.status.name() == 'PROMISED'} ? 'badge-info' : 'badge-neutral')" th:text="${r.status.label()}">In hand</span></td>
             <td class="num" th:text="${@fmt.eur(r.value)}">€300</td>
-            <td th:text="${r.owner} ?: '—'">EA</td>
+            <td th:text="${r.owner?.displayName} ?: '—'">EA</td>
             <td th:classappend="${r.isDueForChase(today)} ? 'cell-warn'" th:text="${r.isSettled()} ? '—' : ${@fmt.day(r.followUpOn)}">Fri 3 Sep</td>
             <td th:text="${r.winner} ?: '—'">—</td>
         </tr>

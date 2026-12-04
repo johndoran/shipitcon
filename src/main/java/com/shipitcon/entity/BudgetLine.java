@@ -23,7 +23,7 @@ import java.math.BigDecimal;
 @Entity
 @Getter
 @Setter
-public class BudgetLine implements EventScoped {
+public class BudgetLine implements EventScoped, HasNotes {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -54,4 +54,9 @@ public class BudgetLine implements EventScoped {
 
     @Size(max = 2000)
     private String notes;
+
+    @Override
+    public String describe() {
+        return "the cost “" + description + "”";
+    }
 }

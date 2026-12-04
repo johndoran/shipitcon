@@ -21,7 +21,7 @@
             <td th:text="${p.kind.label()}">Charity</td>
             <td><span class="badge" th:classappend="${p.status.name() == 'AGREED'} ? 'badge-good' : 'badge-neutral'" th:text="${p.status.label()}">Agreed</span></td>
             <td class="notes" th:text="${p.involvement} ?: '—'">Stand</td>
-            <td th:text="${p.owner} ?: '—'">Tom</td>
+            <td th:text="${p.owner?.displayName} ?: '—'">Tom</td>
             <td th:classappend="${p.isDueForChase(today)} ? 'cell-warn'" th:text="${p.isSettled()} ? '—' : ${@fmt.day(p.followUpOn)}">Fri 3 Sep</td>
             <td class="num" th:text="${@fmt.eur(p.raised)}">€1,200</td>
         </tr>

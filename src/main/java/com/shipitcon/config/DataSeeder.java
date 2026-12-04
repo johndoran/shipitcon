@@ -33,7 +33,17 @@ import com.shipitcon.repository.SpeakerRepository;
 import com.shipitcon.repository.SponsorRepository;
 import com.shipitcon.repository.SupplierRepository;
 import com.shipitcon.repository.TaskRepository;
+import com.shipitcon.domain.DinnerStatus;
+import com.shipitcon.domain.GuestRole;
+import com.shipitcon.domain.Rsvp;
+import com.shipitcon.entity.DinnerGuest;
+import com.shipitcon.entity.SpeakerDinner;
+import com.shipitcon.inbox.Notifications;
+import com.shipitcon.repository.DinnerGuestRepository;
+import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.service.RunUp;
+import com.shipitcon.team.Organiser;
+import com.shipitcon.team.OrganiserRepository;
 import com.shipitcon.team.Team;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -52,7 +62,7 @@ import java.util.List;
 
 /**
  * Local only: three organisers (john, ea, tom, password {@value #PASSWORD}), a made-up ShipItCon Dublin about nine
- * months out with something on every page, and a ShipItCon Belfast earlier the same year, to show a year with two
+ * months out with something on every page (a speaker dinner and a few inbox lines for john included), and a ShipItCon Belfast earlier the same year, to show a year with two
  * events. Every name here is invented; none of it is real ShipItCon data.
  */
 @Component
@@ -72,13 +82,22 @@ public class DataSeeder implements ApplicationRunner {
     private final AttendeeRepository attendees;
     private final PartnerRepository partners;
     private final RafflePrizeRepository prizes;
+    private final SpeakerDinnerRepository dinners;
+    private final DinnerGuestRepository guests;
     private final Team team;
+    private final OrganiserRepository organisers;
+    private final Notifications notifications;
     private final Clock clock;
 
     public DataSeeder(EventRepository events, TaskRepository tasks, SupplierRepository suppliers, SpeakerRepository speakers,
                       ScheduleSlotRepository slots, BudgetLineRepository budget, SponsorRepository sponsors,
                       AttendeeRepository attendees, PartnerRepository partners, RafflePrizeRepository prizes,
-                      Team team, Clock clock) {
+                      SpeakerDinnerRepository dinners, DinnerGuestRepository guests, Team team,
+                      OrganiserRepository organisers, Notifications notifications, Clock clock) {
+        this.dinners = dinners;
+        this.guests = guests;
+        this.organisers = organisers;
+        this.notifications = notifications;
         this.events = events;
         this.tasks = tasks;
         this.suppliers = suppliers;
@@ -116,11 +135,11 @@ public class DataSeeder implements ApplicationRunner {
 
         List<Task> runUp = RunUp.missingTasks(event, List.of());
         runUp.stream().filter(t -> t.getDueOn().isBefore(today)).forEach(t -> t.setStatus(TaskStatus.DONE));
-        runUp.get(0).setOwner("John");
-        runUp.get(1).setOwner("Tom");
+        runUp.get(0).setOwner(who("john"));
+        runUp.get(1).setOwner(who("tom"));
         tasks.saveAll(runUp);
-        Task late = task(event, "Confirm the venue's AV spec", Area.VENUE, "Tom", today.minusDays(3));
-        Task soon = task(event, "Draft the sponsorship prospectus", Area.SPONSORS, "John", today.plusDays(5));
+        Task late = task(event, "Confirm the venue's AV spec", Area.VENUE, "tom", today.minusDays(3));
+        Task soon = task(event, "Draft the sponsorship prospectus", Area.SPONSORS, null, today.plusDays(5));
         tasks.saveAll(List.of(late, soon));
 
         suppliers.saveAll(List.of(
@@ -162,16 +181,48 @@ public class DataSeeder implements ApplicationRunner {
 
         partners.saveAll(List.of(
                 partner(event, "Example Children's Charity (sample)", PartnerKind.CHARITY, OutreachStatus.AGREED,
-                        "Stand in the foyer; raffle proceeds go to them", "John", null),
+                        "Stand in the foyer; raffle proceeds go to them", "john", null),
                 partner(event, "Dublin Dev Meetup (sample)", PartnerKind.COMMUNITY, OutreachStatus.ASKED,
-                        "Share the call for papers; ten community tickets", "Tom", today.minusDays(2)),
+                        "Share the call for papers; ten community tickets", "tom", today.minusDays(2)),
                 partner(event, "Tech Weekly (sample)", PartnerKind.MEDIA, OutreachStatus.TO_ASK,
-                        "A mention in the newsletter", "EA", today.plusDays(20))));
+                        "A mention in the newsletter", "ea", today.plusDays(20))));
         prizes.saveAll(List.of(
-                prize(event, "Noise-cancelling headphones", "Example Cloud", PrizeStatus.RECEIVED, "300", "EA", null),
-                prize(event, "Conference pass for next year", "ShipItCon", PrizeStatus.PROMISED, "79", "John", null),
-                prize(event, "Dinner for two", "Ember Grill (sample)", PrizeStatus.ASKED, "120", "EA", today.minusDays(1)),
-                prize(event, "Mechanical keyboard", "Sample Systems", PrizeStatus.TO_ASK, null, "Tom", today.plusDays(10))));
+                prize(event, "Noise-cancelling headphones", "Example Cloud", PrizeStatus.RECEIVED, "300", "ea", null),
+                prize(event, "Conference pass for next year", "ShipItCon", PrizeStatus.PROMISED, "79", "john", null),
+                prize(event, "Dinner for two", "Ember Grill (sample)", PrizeStatus.ASKED, "120", "ea", today.minusDays(1)),
+                prize(event, "Mechanical keyboard", "Sample Systems", PrizeStatus.TO_ASK, null, "tom", today.plusDays(10))));
+
+        ada.setOwner(who("ea"));
+        ben.setOwner(who("ea"));
+        cara.setOwner(who("tom"));
+        speakers.saveAll(List.of(ada, ben, cara));
+
+        SpeakerDinner dinner = new SpeakerDinner();
+        dinner.setEvent(event);
+        dinner.setVenue("Ember Grill (sample)");
+        dinner.setDinnerOn(event.getStartsOn().minusDays(1));
+        dinner.setStartsAt(LocalTime.of(19, 30));
+        dinner.setTableFor(8);
+        dinner.setStatus(DinnerStatus.BOOKED);
+        dinner.setOwner(who("ea"));
+        dinner.setNotes("Set menu by 19:30. @tom can you sort the taxis back to the hotel?");
+        dinners.save(dinner);
+        guests.saveAll(List.of(
+                guest(event, "Ada Byrne", GuestRole.SPEAKER, Rsvp.YES, ada, "Vegetarian"),
+                guest(event, "Ada's partner", GuestRole.PLUS_ONE, Rsvp.YES, null, null),
+                guest(event, "Ben Okafor", GuestRole.SPEAKER, Rsvp.INVITED, ben, "Coeliac"),
+                guest(event, "John", GuestRole.ORGANISER, Rsvp.YES, null, null),
+                guest(event, "Example Cloud CTO", GuestRole.SPONSOR, Rsvp.NO, null, null)));
+
+        // A few inbox lines for john, made the way the app makes them.
+        late.setNotes("Their spec sheet is from 2019. @john worth a call with their AV lead?");
+        tasks.save(late);
+        notifications.afterSave(event, late, Notifications.Before.NEW, late.describe(),
+                "/events/" + event.getId() + "/tasks/" + late.getId(), "tom");
+        soon.setOwner(who("john"));
+        tasks.save(soon);
+        notifications.afterSave(event, soon, Notifications.Before.NEW, soon.describe(),
+                "/events/" + event.getId() + "/tasks/" + soon.getId(), "ea");
 
         Event belfast = new Event();
         belfast.setStartsOn(event.getStartsOn().minusDays(84).with(TemporalAdjusters.nextOrSame(DayOfWeek.THURSDAY)));
@@ -200,17 +251,32 @@ public class DataSeeder implements ApplicationRunner {
         }
     }
 
-    private static Task task(Event event, String title, Area area, String owner, LocalDate due) {
+    private Organiser who(String username) {
+        return username == null ? null : organisers.findByUsername(username).orElse(null);
+    }
+
+    private static DinnerGuest guest(Event event, String name, GuestRole role, Rsvp rsvp, Speaker speaker, String dietary) {
+        DinnerGuest g = new DinnerGuest();
+        g.setEvent(event);
+        g.setName(name);
+        g.setRole(role);
+        g.setRsvp(rsvp);
+        g.setSpeaker(speaker);
+        g.setDietary(dietary);
+        return g;
+    }
+
+    private Task task(Event event, String title, Area area, String owner, LocalDate due) {
         Task t = new Task();
         t.setEvent(event);
         t.setTitle(title);
         t.setArea(area);
-        t.setOwner(owner);
+        t.setOwner(who(owner));
         t.setDueOn(due);
         return t;
     }
 
-    private static Partner partner(Event event, String name, PartnerKind kind, OutreachStatus status, String involvement,
+    private Partner partner(Event event, String name, PartnerKind kind, OutreachStatus status, String involvement,
                                    String owner, LocalDate followUp) {
         Partner p = new Partner();
         p.setEvent(event);
@@ -218,12 +284,12 @@ public class DataSeeder implements ApplicationRunner {
         p.setKind(kind);
         p.setStatus(status);
         p.setInvolvement(involvement);
-        p.setOwner(owner);
+        p.setOwner(who(owner));
         p.setFollowUpOn(followUp);
         return p;
     }
 
-    private static RafflePrize prize(Event event, String name, String donor, PrizeStatus status, String value,
+    private RafflePrize prize(Event event, String name, String donor, PrizeStatus status, String value,
                                      String owner, LocalDate followUp) {
         RafflePrize r = new RafflePrize();
         r.setEvent(event);
@@ -231,7 +297,7 @@ public class DataSeeder implements ApplicationRunner {
         r.setDonor(donor);
         r.setStatus(status);
         r.setValue(money(value));
-        r.setOwner(owner);
+        r.setOwner(who(owner));
         r.setFollowUpOn(followUp);
         return r;
     }

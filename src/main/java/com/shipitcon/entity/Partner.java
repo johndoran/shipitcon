@@ -11,6 +11,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import com.shipitcon.team.Organiser;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -27,7 +28,7 @@ import java.time.LocalDate;
 @Entity
 @Getter
 @Setter
-public class Partner implements EventScoped, FollowsUp {
+public class Partner implements EventScoped, Owned, HasNotes, FollowsUp {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,6 +36,10 @@ public class Partner implements EventScoped, FollowsUp {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     private Event event;
+
+    /** Who on the Team is on it. Loaded with the row: lists show the name, outside a transaction. */
+    @ManyToOne(fetch = FetchType.EAGER)
+    private Organiser owner;
 
     @NotBlank
     @Size(max = 200)
@@ -53,8 +58,6 @@ public class Partner implements EventScoped, FollowsUp {
     private String involvement;
 
     /** Who of us is talking to them. */
-    @Size(max = 100)
-    private String owner;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate followUpOn;
@@ -80,5 +83,10 @@ public class Partner implements EventScoped, FollowsUp {
     @Override
     public boolean isSettled() {
         return status.settled();
+    }
+
+    @Override
+    public String describe() {
+        return name;
     }
 }

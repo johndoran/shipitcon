@@ -30,7 +30,7 @@
                 <span class="badge badge-warn" th:if="${t.isOverdue(today)}">Overdue</span>
                 <span class="badge badge-info" th:if="${t.status.name() == 'DOING'}" th:text="${t.status.label()}">In progress</span></td>
             <td th:text="${t.area.label()}">Venue</td>
-            <td th:text="${t.owner} ?: '—'">John</td>
+            <td th:text="${t.owner?.displayName} ?: '—'">John</td>
             <td th:text="${@fmt.day(t.dueOn)}">Fri 3 Sep</td>
         </tr>
         </tbody>

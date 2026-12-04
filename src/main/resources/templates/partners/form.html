@@ -10,13 +10,13 @@
         <div th:replace="~{fragments :: choiceField('kind', 'Kind', ${kinds})}"></div>
         <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
         <div th:replace="~{fragments :: textField('involvement', 'What they\'ll do (stand, bucket, talk, raffle proceeds)', 'text')}"></div>
-        <div th:replace="~{fragments :: textField('owner', 'Who of us is on it', 'text')}"></div>
+        <div th:replace="~{fragments :: ownerField('Who\'s on it')}"></div>
         <div th:replace="~{fragments :: textField('followUpOn', 'Follow up by', 'date')}"></div>
         <div th:replace="~{fragments :: textField('contactName', 'Contact', 'text')}"></div>
         <div th:replace="~{fragments :: textField('contactEmail', 'Email', 'email')}"></div>
         <div th:replace="~{fragments :: textField('contactPhone', 'Phone', 'tel')}"></div>
         <div th:replace="~{fragments :: textField('raised', 'Raised for them (€, after the day)', 'number')}"></div>
-        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>

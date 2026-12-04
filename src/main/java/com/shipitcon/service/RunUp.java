@@ -43,6 +43,7 @@ public final class RunUp {
             new Milestone("Recruit volunteers, including one to look after speakers", Area.REGISTRATION, 21),
             new Milestone("Print speaker thank-you cards", Area.SPEAKERS, 21),
             new Milestone("Send badges to print, with plenty of blank cards", Area.REGISTRATION, 14),
+            new Milestone("Get every speaker dinner answer and dietary need, and confirm numbers with the restaurant", Area.SPEAKERS, 10),
             new Milestone("Circulate who registered since badges went to print", Area.REGISTRATION, 7),
             new Milestone("Give the photographer a shot list, including the group speaker shot", Area.GENERAL, 7),
             new Milestone("Print raffle tickets and get a float and a bucket", Area.RAFFLE, 7),

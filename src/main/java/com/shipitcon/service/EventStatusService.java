@@ -1,5 +1,7 @@
 package com.shipitcon.service;
 
+import com.shipitcon.repository.DinnerGuestRepository;
+import com.shipitcon.repository.SpeakerDinnerRepository;
 import com.shipitcon.entity.Event;
 import com.shipitcon.repository.AttendeeRepository;
 import com.shipitcon.repository.BudgetLineRepository;
@@ -32,12 +34,17 @@ public class EventStatusService {
     private final LessonRepository lessons;
     private final PartnerRepository partners;
     private final RafflePrizeRepository prizes;
+    private final SpeakerDinnerRepository dinners;
+    private final DinnerGuestRepository guests;
     private final Clock clock;
 
     public EventStatusService(TaskRepository tasks, SpeakerRepository speakers, AttendeeRepository attendees,
                               BudgetLineRepository budget, SponsorRepository sponsors, ScheduleSlotRepository slots,
                               SwagItemRepository swag, LessonRepository lessons, PartnerRepository partners,
-                              RafflePrizeRepository prizes, Clock clock) {
+                              RafflePrizeRepository prizes, SpeakerDinnerRepository dinners, DinnerGuestRepository guests,
+                              Clock clock) {
+        this.dinners = dinners;
+        this.guests = guests;
         this.tasks = tasks;
         this.speakers = speakers;
         this.attendees = attendees;
@@ -63,6 +70,13 @@ public class EventStatusService {
     public Outreach outreach(Event event) {
         return Outreach.of(partners.findByEventId(event.getId(), Sort.unsorted()),
                 prizes.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock));
+    }
+
+    @Transactional(readOnly = true)
+    public DinnerSummary dinner(Event event) {
+        return DinnerSummary.of(dinners.findByEventId(event.getId()).orElse(null),
+                guests.findByEventId(event.getId(), Sort.unsorted()),
+                speakers.findByEventId(event.getId(), Sort.unsorted()));
     }
 
     @Transactional(readOnly = true)

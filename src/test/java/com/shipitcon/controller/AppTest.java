@@ -11,6 +11,9 @@ import com.shipitcon.repository.SpeakerRepository;
 import com.shipitcon.repository.SwagItemRepository;
 import com.shipitcon.repository.TaskRepository;
 import com.shipitcon.service.RunUp;
+import com.shipitcon.team.Organiser;
+import com.shipitcon.team.OrganiserRepository;
+import com.shipitcon.team.Team;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -46,7 +49,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 class AppTest {
 
     static final List<String> MODULES = List.of("tasks", "suppliers", "speakers", "schedule", "budget", "sponsors",
-            "partners", "raffle", "attendees", "swag", "lessons");
+            "partners", "raffle", "attendees", "swag", "lessons", "dinner");
 
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;
@@ -56,6 +59,8 @@ class AppTest {
     @Autowired AttendeeRepository attendees;
     @Autowired SwagItemRepository swag;
     @Autowired LessonRepository lessons;
+    @Autowired Team team;
+    @Autowired OrganiserRepository organisers;
 
     Event event;
 
@@ -63,6 +68,11 @@ class AppTest {
     void anEdition() {
         events.deleteAll();
         event = edition("ShipItCon 2027", LocalDate.of(2027, 9, 3));
+    }
+
+    private Organiser tom() {
+        team.add("tom", "Tom", "a-long-enough-password");
+        return organisers.findByUsername("tom").orElseThrow();
     }
 
     private Event edition(String name, LocalDate startsOn) {
@@ -139,10 +149,11 @@ class AppTest {
     @Test
     void aTaskIsAddedEditedTickedAndDeleted() throws Exception {
         mvc.perform(form(base() + "/tasks/new").param("title", "Book the venue").param("area", "VENUE")
-                        .param("status", "TODO").param("dueOn", "2027-01-10").param("owner", "  Tom  "))
+                        .param("status", "TODO").param("dueOn", "2027-01-10").param("ownerId", String.valueOf(tom().getId())))
                 .andExpect(redirectedUrl(base() + "/tasks"));
         Task task = tasks.findByEventId(event.getId(), Sort.unsorted()).get(0);
-        assertThat(task.getOwner()).isEqualTo("Tom");
+        assertThat(task.getOwner().getUsername()).isEqualTo("tom");
+        mvc.perform(get(base() + "/tasks")).andExpect(content().string(containsString("Tom")));
 
         mvc.perform(get(base() + "/tasks/" + task.getId())).andExpect(status().isOk())
                 .andExpect(content().string(containsString("Book the venue"))).andExpect(content().string(containsString("Delete")));

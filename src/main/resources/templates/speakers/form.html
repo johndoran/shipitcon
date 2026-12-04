@@ -8,6 +8,7 @@
     <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
         <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
         <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
+        <div th:replace="~{fragments :: ownerField('Who\'s looking after them')}"></div>
         <div th:replace="~{fragments :: textField('company', 'Company', 'text')}"></div>
         <div th:replace="~{fragments :: textField('email', 'Email', 'email')}"></div>
         <div th:replace="~{fragments :: textField('phone', 'Phone (for the day\'s contact list)', 'tel')}"></div>
@@ -21,7 +22,7 @@
             <div th:replace="~{fragments :: checkField('thankYouSent', 'Thank-you card sent')}"></div>
         </fieldset>
         <div th:replace="~{fragments :: textField('arrival', 'Arriving (whole day, or an hour before their talk)', 'text')}"></div>
-        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>

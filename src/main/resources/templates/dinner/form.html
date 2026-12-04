@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit ' + ${item.name} : 'New dinner guest'">Dinner guest</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/dinner'">
+    <h1 th:text="${item.id} ? 'Edit ' + ${item.name} : 'New dinner guest'">Dinner guest</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('role', 'Why they\'re there', ${roles})}"></div>
+        <div th:replace="~{fragments :: choiceField('rsvp', 'Answer', ${answers})}"></div>
+        <div class="field" th:classappend="${#fields.hasErrors('speaker')} ? 'has-error'">
+            <label for="speakerId">Speaker</label>
+            <select id="speakerId" name="speakerId">
+                <option value="">Not a speaker</option>
+                <option th:each="sp : ${speakers}" th:value="${sp.id}" th:text="${sp.name}"
+                        th:selected="${item.speaker != null and item.speaker.id == sp.id}">Ada Byrne</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('speaker')}" th:errors="*{speaker}">Error</p>
+        </div>
+        <div th:replace="~{fragments :: textField('dietary', 'Dietary needs', 'text')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>
+</div>
+</body>
+</html>

@@ -3,7 +3,9 @@ package com.shipitcon.service;
 import com.shipitcon.entity.Event;
 import com.shipitcon.entity.Partner;
 import com.shipitcon.entity.RafflePrize;
+import com.shipitcon.entity.SpeakerDinner;
 import com.shipitcon.entity.Task;
+import com.shipitcon.team.Organiser;
 
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -16,18 +18,18 @@ import java.util.Map;
 
 /**
  * Everything on one event that has a date, in date order: run-up tasks by their due date, partners and raffle
- * prizes by their follow-up date, and the event's own days. Pure.
+ * prizes by their follow-up date, the speaker dinner, and the event's own days. Pure.
  * <ul>
  * <li><b>Done</b>: a task marked done, a partner agreed or declined, a prize in hand or declined.</li>
- * <li><b>Late</b>: not done and dated before today. The event's own days are never late.</li>
+ * <li><b>Late</b>: not done and dated before today. The event's own days and the dinner are never late.</li>
  * <li>Things with no date aren't on it; {@link #undated} says how many, so they aren't forgotten.</li>
- * <li>Same day: the event first, then tasks, partners, prizes, each by title.</li>
+ * <li>Same day: the event first, then the dinner, then tasks, partners, prizes, each by title.</li>
  * </ul>
  */
 public record Timeline(List<Entry> entries, long undated) {
 
     public enum Kind {
-        EVENT("ShipItCon"), TASK("Run-up"), PARTNER("Partner"), PRIZE("Raffle");
+        EVENT("ShipItCon"), DINNER("Speaker dinner"), TASK("Run-up"), PARTNER("Partner"), PRIZE("Raffle");
 
         private final String label;
 
@@ -37,6 +39,11 @@ public record Timeline(List<Entry> entries, long undated) {
 
         public String label() {
             return label;
+        }
+
+        /** A date in the diary (the event, the dinner), not something to get done: never late, never counted as open. */
+        public boolean isFixed() {
+            return this == EVENT || this == DINNER;
         }
     }
 
@@ -57,6 +64,12 @@ public record Timeline(List<Entry> entries, long undated) {
 
     public static Timeline of(Event event, LocalDate today, Collection<Task> tasks, Collection<Partner> partners,
                               Collection<RafflePrize> prizes) {
+        return of(event, today, tasks, partners, prizes, null);
+    }
+
+    /** As above, with the speaker dinner on its date when it has one ({@code dinner} may be null). */
+    public static Timeline of(Event event, LocalDate today, Collection<Task> tasks, Collection<Partner> partners,
+                              Collection<RafflePrize> prizes, SpeakerDinner dinner) {
         List<Entry> entries = new ArrayList<>();
         LocalDate last = event.getEndsOn() != null ? event.getEndsOn() : event.getStartsOn();
         boolean over = last.isBefore(today);
@@ -67,13 +80,18 @@ public record Timeline(List<Entry> entries, long undated) {
         if (event.getEndsOn() != null && event.getEndsOn().isAfter(event.getStartsOn())) {
             entries.add(new Entry(event.getEndsOn(), Kind.EVENT, event.getName() + " ends", event.getCity(), null, "", over, false));
         }
+        if (dinner != null && dinner.getDinnerOn() != null) {
+            entries.add(new Entry(dinner.getDinnerOn(), Kind.DINNER,
+                    dinner.getVenue() == null ? "Speaker dinner" : "Speaker dinner at " + dinner.getVenue(),
+                    dinner.getStatus().label(), name(dinner.getOwner()), "dinner", dinner.getDinnerOn().isBefore(today), false));
+        }
         long undated = 0;
         for (Task t : tasks) {
             if (t.getDueOn() == null) {
                 undated++;
                 continue;
             }
-            entries.add(new Entry(t.getDueOn(), Kind.TASK, t.getTitle(), t.getArea().label(), t.getOwner(),
+            entries.add(new Entry(t.getDueOn(), Kind.TASK, t.getTitle(), t.getArea().label(), name(t.getOwner()),
                     "tasks/" + t.getId(), t.isDone(), !t.isDone() && t.getDueOn().isBefore(today)));
         }
         for (Partner p : partners) {
@@ -82,7 +100,7 @@ public record Timeline(List<Entry> entries, long undated) {
                 continue;
             }
             entries.add(new Entry(p.getFollowUpOn(), Kind.PARTNER, "Follow up: " + p.getName() + " (" + p.getStatus().label() + ")",
-                    p.getKind().label(), p.getOwner(), "partners/" + p.getId(), p.isSettled(),
+                    p.getKind().label(), name(p.getOwner()), "partners/" + p.getId(), p.isSettled(),
                     !p.isSettled() && p.getFollowUpOn().isBefore(today)));
         }
         for (RafflePrize r : prizes) {
@@ -92,18 +110,22 @@ public record Timeline(List<Entry> entries, long undated) {
             }
             String from = r.getDonor() == null ? "" : " from " + r.getDonor();
             entries.add(new Entry(r.getFollowUpOn(), Kind.PRIZE, "Raffle prize: " + r.getPrize() + from + " (" + r.getStatus().label() + ")",
-                    null, r.getOwner(), "raffle/" + r.getId(), r.isSettled(),
+                    null, name(r.getOwner()), "raffle/" + r.getId(), r.isSettled(),
                     !r.isSettled() && r.getFollowUpOn().isBefore(today)));
         }
         entries.sort(Comparator.comparing(Entry::date).thenComparing(Entry::kind).thenComparing(Entry::title));
         return new Timeline(List.copyOf(entries), undated);
     }
 
+    private static String name(Organiser owner) {
+        return owner == null ? null : owner.getDisplayName();
+    }
+
     /** The entries by month, oldest first; done entries left out when {@code openOnly}. */
     public List<Month> months(LocalDate today, boolean openOnly) {
         Map<YearMonth, List<Entry>> byMonth = new LinkedHashMap<>();
         entries.stream()
-                .filter(e -> !openOnly || !e.done() || e.kind() == Kind.EVENT)
+                .filter(e -> !openOnly || !e.done() || e.kind().isFixed())
                 .forEach(e -> byMonth.computeIfAbsent(YearMonth.from(e.date()), m -> new ArrayList<>()).add(e));
         YearMonth now = YearMonth.from(today);
         return byMonth.entrySet().stream().map(m -> {
@@ -126,6 +148,6 @@ public record Timeline(List<Entry> entries, long undated) {
     }
 
     public long open() {
-        return entries.stream().filter(e -> !e.done() && e.kind() != Kind.EVENT).count();
+        return entries.stream().filter(e -> !e.done() && !e.kind().isFixed()).count();
     }
 }

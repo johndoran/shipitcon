@@ -4,10 +4,13 @@ One place for everything it takes to run ShipItCon: the run-up plan, the venue a
 
 ## How it's organised
 
-- **An event is one ShipItCon in one city**, on one date: *ShipItCon Belfast 2027*, *ShipItCon Dublin 2027*. Each event has its own run-up, venues and suppliers (several venues if needed: main, speaker dinner, after party), speakers, schedule, budget, sponsors, partners, raffle prizes and attendees.
+- **An event is one ShipItCon in one city**, on one date: *ShipItCon Belfast 2027*, *ShipItCon Dublin 2027*. Each event has its own run-up, venues and suppliers (several venues if needed: main, speaker dinner, after party), speakers, speaker dinner, schedule, budget, sponsors, partners, raffle prizes and attendees.
 - **A year groups its events.** `/years/2027` shows that year's events side by side, with the year's budget added up. The year comes from the event's date, so there's nothing extra to set up.
 - **Swag stock and lessons are shared** by every event and year.
-- **The Timeline** (on each event) lists everything with a date, month by month, with a line for today: run-up tasks by due date, partners and raffle prizes by their follow-up date, and the day itself.
+- **The Timeline** (on each event) lists everything with a date, month by month, with a line for today: run-up tasks by due date, partners and raffle prizes by their follow-up date, the speaker dinner, and the day itself.
+- **Who's on it** is picked from the Team, on tasks, suppliers, speakers, sponsors, partners, raffle prizes and the speaker dinner. Whoever is put on something hears about it in their **Inbox** (top right, with the unread count).
+- **Tag someone** in any notes with their @username (`@tom`) and it lands in their Inbox with the words around it. Only new tags and new owners tell anyone, never your own doing, and an unknown @name is ignored. Notifications are in the app only for now.
+- **The speaker dinner** (one per event): where, when, booked for how many and who's on it, then a guest list with each answer and dietary needs. "Add every confirmed speaker" fills it from Speakers; the page warns when more are coming than booked and lists dietary needs for the restaurant.
 
 ## Running locally
 
@@ -15,7 +18,7 @@ One place for everything it takes to run ShipItCon: the run-up plan, the venue a
 ./gradlew bootRun --args='--spring.profiles.active=local'
 ```
 
-Open http://localhost:8080 and sign in as `john`, `ea` or `tom` with the password `shipit-local`. The `local` profile seeds a sample ShipItCon Dublin (suppliers, speakers, a schedule with a clash on purpose, budget, sponsors, partners, raffle prizes, attendees) and a smaller ShipItCon Belfast earlier the same year. Nothing in it is real.
+Open http://localhost:8080 and sign in as `john`, `ea` or `tom` with the password `shipit-local`. The `local` profile seeds a sample ShipItCon Dublin (suppliers, speakers, a speaker dinner, a schedule with a clash on purpose, budget, sponsors, partners, raffle prizes, attendees, and two inbox lines for john) and a smaller ShipItCon Belfast earlier the same year. Nothing in it is real.
 
 ```bash
 ./gradlew build                                         # all tests

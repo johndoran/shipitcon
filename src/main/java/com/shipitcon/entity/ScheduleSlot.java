@@ -60,4 +60,9 @@ public class ScheduleSlot implements EventScoped {
 
     @ManyToOne(fetch = FetchType.EAGER)
     private Speaker speaker;
+
+    @Override
+    public String describe() {
+        return "the slot “" + title + "”";
+    }
 }

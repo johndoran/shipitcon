@@ -7,6 +7,8 @@ import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.YearMonth;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -17,6 +19,8 @@ public class ViewHelpers {
 
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.ENGLISH);
     private static final DateTimeFormatter SHORT_DAY = DateTimeFormatter.ofPattern("EEE d", Locale.ENGLISH);
+    private static final DateTimeFormatter WHEN = DateTimeFormatter.ofPattern("EEE d MMM, HH:mm", Locale.ENGLISH);
+    private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH);
     private static final DateTimeFormatter MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH);
 
     /** €1,234.50; €1,234 when there are no cents; a dash for nothing. */
@@ -42,5 +46,15 @@ public class ViewHelpers {
     /** "September 2027". */
     public String month(YearMonth month) {
         return month == null ? "—" : MONTH.format(month);
+    }
+
+    /** "Fri 3 Dec, 14:05": when something happened. */
+    public String when(LocalDateTime at) {
+        return at == null ? "—" : WHEN.format(at);
+    }
+
+    /** "19:30". */
+    public String time(LocalTime at) {
+        return at == null ? "—" : TIME.format(at);
     }
 }

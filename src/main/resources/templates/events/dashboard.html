@@ -53,7 +53,7 @@
             <ul class="task-list" th:unless="${s.overdue().isEmpty()}">
                 <li th:each="t : ${s.overdue()}">
                     <a th:href="@{${base} + '/tasks/' + ${t.id}}" th:text="${t.title}">Book the venue</a>
-                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} ? ' · ' + ${t.owner} : '')">due</span>
+                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} != null ? ' · ' + ${t.owner.displayName} : '')">due</span>
                 </li>
             </ul>
         </section>
@@ -66,7 +66,7 @@
             <ul class="task-list" th:unless="${s.dueSoon().isEmpty()}">
                 <li th:each="t : ${s.dueSoon()}">
                     <a th:href="@{${base} + '/tasks/' + ${t.id}}" th:text="${t.title}">Order swag</a>
-                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} ? ' · ' + ${t.owner} : '')">due</span>
+                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} != null ? ' · ' + ${t.owner.displayName} : '')">due</span>
                 </li>
             </ul>
         </section>
@@ -79,6 +79,8 @@
                 <a th:href="@{${base} + '/timeline'}" th:text="'Partners and raffle prizes to chase: ' + ${outreach.toChase().size()}">chase</a></li>
             <li th:classappend="${s.travelOutstanding() > 0} ? 'warn'">
                 <a th:href="@{${base} + '/speakers'}" th:text="'Confirmed speakers with travel or hotel to book: ' + ${s.travelOutstanding()}">travel</a></li>
+            <li th:classappend="${dinner.waiting() + dinner.notAsked() > 0 or dinner.overBooking() or !dinner.speakersNotOnList().isEmpty()} ? 'warn'">
+                <a th:href="@{${base} + '/dinner'}" th:text="'Speaker dinner: ' + ${dinner.coming()} + ' coming, ' + ${dinner.waiting() + dinner.notAsked()} + ' still to answer' + (${dinner.speakersNotOnList().isEmpty()} ? '' : ', ' + ${dinner.speakersNotOnList().size()} + ' confirmed speakers not asked')">dinner</a></li>
             <li th:classappend="${s.scheduleProblems() > 0} ? 'warn'">
                 <a th:href="@{${base} + '/schedule'}" th:text="'Problems on the schedule: ' + ${s.scheduleProblems()}">schedule</a></li>
             <li th:classappend="${s.budget().outstanding().signum() > 0} ? 'warn'">

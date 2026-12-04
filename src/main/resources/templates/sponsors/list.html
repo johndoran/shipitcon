@@ -17,7 +17,7 @@
         <thead><tr><th>Sponsor</th><th>Tier</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Bringing</th></tr></thead>
         <tbody>
         <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
-            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Acme</a>
+            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Acme</a><span class="muted block" th:if="${s.owner}" th:text="'On it: ' + ${s.owner.displayName}">On it: Tom</span>
                 <span class="muted block" th:if="${s.contactName}" th:text="${s.contactName}">contact</span></td>
             <td th:text="${s.tier.label()}">Gold</td>
             <td><span class="badge" th:classappend="${s.status.committed()} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Agreed</span></td>

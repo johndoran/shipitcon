@@ -8,10 +8,10 @@
     <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
         <div th:replace="~{fragments :: textField('title', 'Task', 'text')}"></div>
         <div th:replace="~{fragments :: choiceField('area', 'Area', ${areas})}"></div>
-        <div th:replace="~{fragments :: textField('owner', 'Owner', 'text')}"></div>
+        <div th:replace="~{fragments :: ownerField('Owner')}"></div>
         <div th:replace="~{fragments :: textField('dueOn', 'Due', 'date')}"></div>
         <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
-        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: notesField('notes', 'Notes')}"></div>
         <div th:replace="~{fragments :: formActions(${base})}"></div>
     </form>
     <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this task')}"></form></th:block>
