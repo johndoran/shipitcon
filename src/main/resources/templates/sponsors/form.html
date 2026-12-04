@@ -5,9 +5,10 @@
 <body>
 <div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/sponsors'">
     <h1 th:text="${item.id} ? 'Edit ' + ${item.name} : 'New sponsor'">Sponsor</h1>
-    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+    <form th:action="@{|${base}/${item.id ?: 'new'}|}" th:object="${item}" method="post" class="form-grid">
         <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
-        <div th:replace="~{fragments :: choiceField('tier', 'Tier', ${tiers})}"></div>
+        <div th:replace="~{fragments :: choiceField('tier', 'Level', ${tiers})}"></div>
+        <div th:replace="~{fragments :: optionalChoiceField('namedSponsorship', 'Named sponsorship', ${namedSponsorships}, 'None')}"></div>
         <div th:replace="~{fragments :: choiceField('status', 'Status', ${statuses})}"></div>
         <div th:replace="~{fragments :: ownerField('Who\'s on it')}"></div>
         <div th:replace="~{fragments :: textField('amount', 'Amount (€)', 'number')}"></div>
@@ -26,13 +27,13 @@
             </div>
             <div class="actions">
                 <form th:action="@{${base} + '/' + ${item.id} + '/package'}" method="post">
-                    <button type="submit" class="btn btn-secondary btn-sm" th:text="'Add the standard ' + ${item.tier.label()} + ' package'">Add the standard package</button>
+                    <button type="submit" class="btn btn-secondary btn-sm" th:text="'Add the standard ' + ${item.tier.label()} + (${item.namedSponsorship} ? ' + ' + ${item.namedSponsorship.label()} : '') + ' package'">Add the standard package</button>
                 </form>
                 <a class="btn btn-secondary btn-sm" th:href="@{'/events/' + ${event.id} + '/benefits/new'(sponsorId=${item.id})}">+ Benefit</a>
             </div>
         </div>
         <p class="empty-state" th:if="${sponsorBenefits.isEmpty()}"
-           th:text="'Nothing yet. The ' + ${item.tier.label()} + ' package is: ' + ${#strings.listJoin(standardPackage.![what], ', ')} + '.'">Nothing yet.</p>
+           th:text="'Nothing yet. Their package is: ' + ${#strings.listJoin(standardPackage.![what], ', ')} + '.'">Nothing yet.</p>
         <ul class="task-list" th:unless="${sponsorBenefits.isEmpty()}">
             <li th:each="x : ${sponsorBenefits}" th:classappend="${x.settled} ? 'is-settled'">
                 <a th:href="@{'/events/' + ${event.id} + '/benefits/' + ${x.id}}" th:text="${x.what}">Logo on the website</a>

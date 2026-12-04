@@ -14,12 +14,12 @@
     <p class="alert" th:if="${merchMissing > 0}" th:text="${merchMissing} == 1 ? '1 agreed sponsor hasn\'t told us what merch they\'re bringing.' : ${merchMissing} + ' agreed sponsors haven\'t told us what merch they\'re bringing.'">merch</p>
     <p class="empty-state" th:if="${items.isEmpty()}">No sponsors yet. Add prospects as you approach them.</p>
     <table class="data-table" th:unless="${items.isEmpty()}">
-        <thead><tr><th>Sponsor</th><th>Tier</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Benefits</th><th>Bringing</th></tr></thead>
+        <thead><tr><th>Sponsor</th><th>Level</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Benefits</th><th>Bringing</th></tr></thead>
         <tbody>
         <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
             <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Acme</a><span class="muted block" th:if="${s.owner}" th:text="'On it: ' + ${s.owner.displayName}">On it: Tom</span>
                 <span class="muted block" th:if="${s.contactName}" th:text="${s.contactName}">contact</span></td>
-            <td th:text="${s.tier.label()}">Gold</td>
+            <td><span th:text="${s.tier.label()}">Gold</span><span class="muted block" th:if="${s.namedSponsorship}" th:text="${s.namedSponsorship.label()} + ' sponsor'">After party sponsor</span></td>
             <td><span class="badge" th:classappend="${s.status.committed()} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Agreed</span></td>
             <td class="num" th:text="${@fmt.eur(s.amount)}">€5,000</td>
             <td class="num" th:text="${@fmt.eur(s.amountPaid)}">€5,000</td>
@@ -31,8 +31,8 @@
     </table>
 
     <section class="card package-card">
-        <h2>What each tier gets</h2>
-        <p class="muted">The standard packages. Each sponsor's page adds their tier's package as benefits to track, which you can then edit to match what was sold.</p>
+        <h2>What each level gets</h2>
+        <p class="muted">The levels are the ones on the 2026 rolling slides; what each gets is a starting point. Each sponsor's page adds their package as benefits to track, which you can then edit to match what was sold.</p>
         <div class="table-scroll">
             <table class="data-table package-table">
                 <thead><tr><th>Benefit</th><th th:each="t : ${tiers}" class="center" th:text="${t.label()}">Gold</th></tr></thead>
@@ -45,6 +45,20 @@
                 </tbody>
             </table>
         </div>
+    </section>
+
+    <section class="card package-card">
+        <h2>Named sponsorships</h2>
+        <p class="muted">On top of a level, a sponsor can put their name on one of these. Each had its own slide in 2026.</p>
+        <table class="data-table">
+            <thead><tr><th>Sponsorship</th><th>Adds</th></tr></thead>
+            <tbody>
+            <tr th:each="row : ${namedTable}">
+                <td th:text="${row.sponsorship().label()}">After party</td>
+                <td th:text="${#strings.listJoin(row.adds(), '; ')}">Named on the after-party slide</td>
+            </tr>
+            </tbody>
+        </table>
     </section>
 </div>
 </body>

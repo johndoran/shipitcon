@@ -5,7 +5,7 @@
 <body>
 <div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/dinner'">
     <h1 th:text="${item.id} ? 'Edit ' + ${item.name} : 'New dinner guest'">Dinner guest</h1>
-    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+    <form th:action="@{|${base}/${item.id ?: 'new'}|}" th:object="${item}" method="post" class="form-grid">
         <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
         <div th:replace="~{fragments :: choiceField('role', 'Why they\'re there', ${roles})}"></div>
         <div th:replace="~{fragments :: choiceField('rsvp', 'Answer', ${answers})}"></div>

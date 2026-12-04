@@ -25,7 +25,7 @@
                 </form>
             </td>
             <td><a th:href="@{'/events/' + ${event.id} + '/sponsors/' + ${x.sponsor.id}}" th:text="${x.sponsor.name}">Example Cloud</a>
-                <span class="muted block" th:text="${x.sponsor.tier.label()} + (${x.sponsor.status.committed()} ? '' : ' · ' + ${x.sponsor.status.label()})">Headline</span></td>
+                <span class="muted block" th:text="${x.sponsor.tier.label()} + (${x.sponsor.status.committed()} ? '' : ' · ' + ${x.sponsor.status.label()})">Platinum</span></td>
             <td><a th:href="@{${base} + '/' + ${x.id}}" th:text="${x.what}">Logo on the website</a></td>
             <td><span class="badge" th:classappend="${x.status.name() == 'DELIVERED'} ? 'badge-good' : (${x.status.name() == 'IN_PROGRESS'} ? 'badge-info' : 'badge-neutral')" th:text="${x.status.label()}">To do</span></td>
             <td th:classappend="${x.isLate(today)} ? 'cell-warn'" th:text="${@fmt.day(x.dueOn)}">Fri 3 Sep</td>

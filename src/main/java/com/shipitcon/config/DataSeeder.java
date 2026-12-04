@@ -9,6 +9,7 @@ import com.shipitcon.domain.PartnerKind;
 import com.shipitcon.domain.PrizeStatus;
 import com.shipitcon.domain.SlotKind;
 import com.shipitcon.domain.SpeakerStatus;
+import com.shipitcon.domain.NamedSponsorship;
 import com.shipitcon.domain.SponsorStatus;
 import com.shipitcon.domain.SponsorTier;
 import com.shipitcon.domain.SupplierCategory;
@@ -180,9 +181,11 @@ public class DataSeeder implements ApplicationRunner {
                 line(event, BudgetCategory.SPEAKERS, "Speaker flights and hotels", "6000", null, null),
                 line(event, BudgetCategory.SWAG, "T-shirts and stickers", "3500", "3500", "0")));
 
-        Sponsor headline = sponsor(event, "Example Cloud", SponsorTier.HEADLINE, SponsorStatus.PAID, "15000", "15000", "Pens, lanyards");
+        Sponsor headline = sponsor(event, "Example Cloud", SponsorTier.PLATINUM, SponsorStatus.PAID, "15000", "15000", "Pens, lanyards");
         Sponsor gold = sponsor(event, "Sample Systems", SponsorTier.GOLD, SponsorStatus.AGREED, "8000", null, null);
-        Sponsor silver = sponsor(event, "Demo Labs", SponsorTier.SILVER, SponsorStatus.CONTACTED, "4000", null, null);
+        Sponsor silver = sponsor(event, "Demo Labs", SponsorTier.COMMUNITY_PARTNER, SponsorStatus.CONTACTED, "4000", null, null);
+        headline.setNamedSponsorship(NamedSponsorship.LUNCH_AND_LEARN);
+        gold.setNamedSponsorship(NamedSponsorship.AFTER_PARTY);
         headline.setOwner(who("john"));
         gold.setOwner(who("tom"));
         sponsors.saveAll(List.of(headline, gold, silver));

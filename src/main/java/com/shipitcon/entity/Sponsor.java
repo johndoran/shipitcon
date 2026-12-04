@@ -1,5 +1,6 @@
 package com.shipitcon.entity;
 
+import com.shipitcon.domain.NamedSponsorship;
 import com.shipitcon.domain.SponsorStatus;
 import com.shipitcon.domain.SponsorTier;
 import jakarta.persistence.Column;
@@ -45,7 +46,11 @@ public class Sponsor implements EventScoped, Owned, HasNotes {
 
     @NotNull
     @Enumerated(EnumType.STRING)
-    private SponsorTier tier = SponsorTier.SILVER;
+    private SponsorTier tier = SponsorTier.GOLD;
+
+    /** After party, Lunch and Learn and so on, on top of the level; null for none. */
+    @Enumerated(EnumType.STRING)
+    private NamedSponsorship namedSponsorship;
 
     @NotNull
     @Enumerated(EnumType.STRING)

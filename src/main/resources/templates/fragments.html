@@ -22,6 +22,16 @@
     <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
 </div>
 
+<!-- A choice that can be left empty: the first option sends "" and binds as null. -->
+<div th:fragment="optionalChoiceField(name, label, options, noneLabel)" class="field" th:classappend="${#fields.hasErrors('__${name}__')} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <select th:field="*{__${name}__}">
+        <option value="" th:text="${noneLabel}">None</option>
+        <option th:each="o : ${options}" th:value="${o}" th:text="${o.label()}">Option</option>
+    </select>
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
+</div>
+
 <div th:fragment="checkField(name, label)" class="field check">
     <label><input type="checkbox" th:field="*{__${name}__}"> <span th:text="${label}">Label</span></label>
 </div>

@@ -53,6 +53,7 @@ class AppTest {
 
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;
+    @Autowired com.shipitcon.repository.SponsorRepository sponsorRows;
     @Autowired TaskRepository tasks;
     @Autowired SpeakerRepository speakers;
     @Autowired ScheduleSlotRepository slots;
@@ -260,7 +261,7 @@ class AppTest {
                 .param("status", "QUOTED").param("quote", "18000").param("capacity", "450")).andExpect(redirectedUrl(base() + "/suppliers"));
         mvc.perform(form(base() + "/budget/new").param("description", "Venue hire").param("category", "VENUE")
                 .param("quoted", "18000.50")).andExpect(redirectedUrl(base() + "/budget"));
-        mvc.perform(form(base() + "/sponsors/new").param("name", "Example Cloud").param("tier", "HEADLINE")
+        mvc.perform(form(base() + "/sponsors/new").param("name", "Example Cloud").param("tier", "PLATINUM")
                 .param("status", "AGREED").param("amount", "15000")).andExpect(redirectedUrl(base() + "/sponsors"));
         mvc.perform(form(base() + "/attendees/new").param("name", "Aoife").param("ticketType", "PAID")
                 .param("tshirtSize", "m")).andExpect(redirectedUrl(base() + "/attendees"));
@@ -275,6 +276,19 @@ class AppTest {
         mvc.perform(get(base() + "/budget")).andExpect(content().string(containsString("€18,000.50")));
         mvc.perform(get(base() + "/swag")).andExpect(content().string(containsString("Running low")));
         mvc.perform(get(base())).andExpect(status().isOk());
+    }
+
+    /** The forms post where their controller listens: a link expression with brackets once sent every Save to "${base} + '/' +?2". */
+    @Test
+    void everyModulesFormPostsBackToItsOwnUrl() throws Exception {
+        for (String module : MODULES) {
+            mvc.perform(get(base() + "/" + module + "/new"))
+                    .andExpect(content().string(containsString("action=\"" + base() + "/" + module + "/new\"")));
+        }
+        mvc.perform(form(base() + "/sponsors/new").param("name", "Example Cloud").param("tier", "GOLD").param("status", "AGREED"));
+        Long id = sponsorRows.findAll().stream().filter(x -> x.getName().equals("Example Cloud")).findFirst().orElseThrow().getId();
+        mvc.perform(get(base() + "/sponsors/" + id))
+                .andExpect(content().string(containsString("action=\"" + base() + "/sponsors/" + id + "\"")));
     }
 
     @Test

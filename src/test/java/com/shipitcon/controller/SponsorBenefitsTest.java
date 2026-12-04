@@ -39,6 +39,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @WithMockUser(username = "john")
 class SponsorBenefitsTest {
 
+    @org.springframework.beans.factory.annotation.Autowired com.shipitcon.repository.SponsorRepository sponsorRows;
+
     @Autowired MockMvc mvc;
     @Autowired EventRepository events;
     @Autowired SponsorRepository sponsors;
@@ -86,17 +88,28 @@ class SponsorBenefitsTest {
     @Test
     void theStandardPackageIsAddedOnceAndShowsOnTheSponsor() throws Exception {
         mvc.perform(get(base() + "/sponsors/" + gold.getId())).andExpect(status().isOk())
-                .andExpect(content().string(containsString("Add the standard Gold package")))
-                .andExpect(content().string(containsString("The Gold package is: Logo on the website")));
+                .andExpect(content().string(containsString("Add the standard Gold package")));
+        mvc.perform(form(base() + "/sponsors/" + gold.getId()).param("name", gold.getName()).param("tier", "GOLD")
+                .param("namedSponsorship", "AFTER_PARTY").param("status", "AGREED"))
+                .andExpect(redirectedUrl(base() + "/sponsors"));
+        mvc.perform(get(base() + "/sponsors/" + gold.getId())).andExpect(status().isOk())
+                .andExpect(content().string(containsString("Add the standard Gold + After party package")))
+                .andExpect(content().string(containsString("Their package is: Logo on the website")));
 
         mvc.perform(form(base() + "/sponsors/" + gold.getId() + "/package"))
                 .andExpect(redirectedUrl(base() + "/sponsors/" + gold.getId()));
         mvc.perform(form(base() + "/sponsors/" + gold.getId() + "/package"));
 
         assertThat(goldBenefits()).hasSize(7).allSatisfy(b -> assertThat(b.getEvent().getId()).isEqualTo(event.getId()));
-        mvc.perform(get(base() + "/sponsors/" + gold.getId())).andExpect(content().string(containsString("4 free tickets")));
+        mvc.perform(get(base() + "/sponsors/" + gold.getId())).andExpect(content().string(containsString("2 free tickets")))
+                .andExpect(content().string(containsString("Named on the after-party slide")));
         mvc.perform(get(base() + "/sponsors")).andExpect(content().string(containsString("0 of 7 delivered")))
-                .andExpect(content().string(containsString("What each tier gets")));
+                .andExpect(content().string(containsString("After party sponsor")))
+                .andExpect(content().string(containsString("What each level gets")))
+                .andExpect(content().string(containsString("Named sponsorships")));
+        mvc.perform(form(base() + "/sponsors/" + gold.getId()).param("name", gold.getName()).param("tier", "GOLD")
+                .param("namedSponsorship", "").param("status", "AGREED"));
+        assertThat(sponsorRows.findById(gold.getId()).orElseThrow().getNamedSponsorship()).isNull();
     }
 
     @Test
@@ -118,7 +131,7 @@ class SponsorBenefitsTest {
     @Test
     void aBenefitNeedsOneOfThisEventsSponsors() throws Exception {
         Sponsor elsewhere = sponsor(event("ShipItCon Belfast 2027", "Belfast", LocalDate.of(2027, 6, 10)),
-                "Sample Systems", SponsorTier.SILVER, SponsorStatus.PAID);
+                "Sample Systems", SponsorTier.GOLD, SponsorStatus.PAID);
 
         mvc.perform(form(base() + "/benefits/new").param("sponsorId", String.valueOf(elsewhere.getId()))
                         .param("what", "Stand").param("status", "TO_DO"))

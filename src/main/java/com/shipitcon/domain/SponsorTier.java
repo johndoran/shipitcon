@@ -1,11 +1,10 @@
 package com.shipitcon.domain;
 
-/** A sponsorship package. */
+/** A sponsorship level, as on the ShipItCon 2026 rolling slides: Platinum, Gold, Community Partners, plus in-kind help. */
 public enum SponsorTier implements Labelled {
-    HEADLINE("Headline"),
+    PLATINUM("Platinum"),
     GOLD("Gold"),
-    SILVER("Silver"),
-    BRONZE("Bronze"),
+    COMMUNITY_PARTNER("Community partner"),
     IN_KIND("In kind");
 
     private final String label;

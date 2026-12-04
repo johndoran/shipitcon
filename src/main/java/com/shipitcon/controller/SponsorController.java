@@ -1,5 +1,6 @@
 package com.shipitcon.controller;
 
+import com.shipitcon.domain.NamedSponsorship;
 import com.shipitcon.domain.SponsorStatus;
 import com.shipitcon.domain.SponsorTier;
 import com.shipitcon.entity.Event;
@@ -57,20 +58,22 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
                 benefits.findByEventId(event.getId(), Sort.unsorted()), LocalDate.now(clock)));
         model.addAttribute("tiers", SponsorTier.values());
         model.addAttribute("packageTable", SponsorPackages.table());
+        model.addAttribute("namedTable", SponsorPackages.namedTable());
     }
 
     @Override
     protected void addFormData(Event event, Model model) {
         model.addAttribute("tiers", SponsorTier.values());
         model.addAttribute("statuses", SponsorStatus.values());
+        model.addAttribute("namedSponsorships", NamedSponsorship.values());
         if (model.getAttribute("item") instanceof Sponsor sponsor && sponsor.getId() != null) {
             model.addAttribute("sponsorBenefits", benefits.findBySponsorIdOrderByDueOnAscIdAsc(sponsor.getId()));
-            model.addAttribute("standardPackage", SponsorPackages.standard(sponsor.getTier()));
+            model.addAttribute("standardPackage", SponsorPackages.packageFor(sponsor));
             model.addAttribute("today", LocalDate.now(clock));
         }
     }
 
-    /** Adds the standard package for the sponsor's tier, skipping what they already have. */
+    /** Adds the standard package for the sponsor's level and named sponsorship, skipping what they already have. */
     @PostMapping("/{id}/package")
     public String addPackage(@ModelAttribute(name = "event", binding = false) Event event,
                              @ModelAttribute(name = "item", binding = false) Sponsor sponsor, RedirectAttributes redirect) {
@@ -79,8 +82,8 @@ public class SponsorController extends ScopedCrudController<Sponsor> {
                 benefits.findBySponsorIdOrderByDueOnAscIdAsc(sponsor.getId()));
         benefits.saveAll(missing);
         redirect.addFlashAttribute("flash", missing.isEmpty()
-                ? sponsor.getName() + " already has everything in the " + sponsor.getTier().label() + " package."
-                : "Added " + missing.size() + " benefits from the " + sponsor.getTier().label() + " package.");
+                ? sponsor.getName() + " already has everything in their package."
+                : "Added " + missing.size() + " benefits from their package.");
         return "redirect:/events/" + event.getId() + "/sponsors/" + sponsor.getId();
     }
 }

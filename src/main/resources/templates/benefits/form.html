@@ -5,7 +5,7 @@
 <body>
 <div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/benefits'">
     <h1 th:text="${item.id} ? 'Edit ' + ${item.what} : 'New sponsor benefit'">Sponsor benefit</h1>
-    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+    <form th:action="@{|${base}/${item.id ?: 'new'}|}" th:object="${item}" method="post" class="form-grid">
         <div class="field" th:classappend="${#fields.hasErrors('sponsor')} ? 'has-error'">
             <label for="sponsorId">Sponsor</label>
             <select id="sponsorId" name="sponsorId">
