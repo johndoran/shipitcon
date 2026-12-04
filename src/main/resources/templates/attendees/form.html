@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit ' + ${item.name} : 'New registration'">Person</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/attendees'">
+    <h1 th:text="${item.id} ? 'Edit ' + ${item.name} : 'New registration'">Person</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('email', 'Email', 'email')}"></div>
+        <div th:replace="~{fragments :: textField('company', 'Company', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('ticketType', 'Ticket', ${ticketTypes})}"></div>
+        <div th:replace="~{fragments :: textField('tshirtSize', 'T-shirt size', 'text')}"></div>
+        <fieldset class="field wide">
+            <legend>Badge and the day</legend>
+            <div th:replace="~{fragments :: checkField('badgePrinted', 'Badge printed')}"></div>
+            <div th:replace="~{fragments :: checkField('checkedIn', 'Checked in')}"></div>
+        </fieldset>
+        <div th:replace="~{fragments :: longField('notes', 'Notes (dietary needs, access)')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', ${item.name})}"></form></th:block>
+</div>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Venue &amp; suppliers</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/suppliers'">
+    <div class="page-head">
+        <div>
+            <h1>Venue &amp; suppliers</h1>
+            <p class="muted" th:text="${items.size()} + ' on the list · ' + ${booked} + ' booked'">8 on the list · 3 booked</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Venue or supplier</a>
+    </div>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nothing yet. Add venues you're considering (main, speaker dinner, after party), then AV, catering, the photographer and printing.</p>
+    <section class="card" th:each="g : ${groups}">
+        <h2 th:text="${g.key.label()}">Main venue</h2>
+        <table class="data-table">
+            <thead><tr><th>Name</th><th>Status</th><th>Contact</th><th class="num">Capacity</th><th class="num">Quote</th><th>Notes</th></tr></thead>
+            <tbody>
+            <tr th:each="s : ${g.value}" th:classappend="${s.status.name() == 'PASSED'} ? 'row-done'">
+                <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">The Round Room</a></td>
+                <td><span class="badge" th:classappend="${s.status.name() == 'BOOKED'} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Booked</span></td>
+                <td><span th:text="${s.contactName} ?: '—'">Name</span><br th:if="${s.contactEmail}">
+                    <a th:if="${s.contactEmail}" th:href="'mailto:' + ${s.contactEmail}" th:text="${s.contactEmail}">email</a>
+                    <span th:if="${s.contactPhone}" class="muted" th:text="${s.contactPhone}">phone</span></td>
+                <td class="num" th:text="${s.capacity} ?: '—'">400</td>
+                <td class="num" th:text="${@fmt.eur(s.quote)}">€12,000</td>
+                <td class="notes" th:text="${s.notes}">Notes</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>

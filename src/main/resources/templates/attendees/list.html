@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Registration</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/attendees'">
+    <div class="page-head">
+        <div>
+            <h1>Registration</h1>
+            <p class="muted">
+                <span th:text="${items.size()} + (${event.capacity} ? ' of ' + ${event.capacity} : '') + ' registered · ' + ${checkedIn} + ' checked in'">210 registered</span><br>
+                <span th:each="t : ${byType}" th:if="${t.value > 0}" th:text="${t.key.label()} + ' ' + ${t.value} + ' · '">Paid 180 · </span>
+            </p>
+        </div>
+        <div class="actions">
+            <form th:if="${badgesToWrite > 0}" th:action="@{${base} + '/badges-printed'}" method="post"
+                  data-confirm="Mark every badge so far as printed? Anyone added after this shows as needing a handwritten card.">
+                <button type="submit" class="btn btn-secondary">Badges sent to print</button>
+            </form>
+            <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Person</a>
+        </div>
+    </div>
+    <p class="alert" th:if="${badgesToWrite > 0 and badgesToWrite < items.size()}"
+       th:text="${badgesToWrite} + ' people registered after the badges went to print: write their cards before the day.'">late</p>
+    <p class="muted" th:unless="${sizes.isEmpty()}">T-shirts:
+        <span th:each="e, i : ${sizes}" th:text="${e.key} + ' ' + ${e.value} + (${i.last} ? '' : ', ')">M 10</span></p>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nobody registered yet.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Name</th><th>Company</th><th>Ticket</th><th>T-shirt</th><th>Badge</th><th>Checked in</th></tr></thead>
+        <tbody>
+        <tr th:each="a : ${items}">
+            <td><a th:href="@{${base} + '/' + ${a.id}}" th:text="${a.name}">Ada</a></td>
+            <td th:text="${a.company} ?: '—'">Phorest</td>
+            <td th:text="${a.ticketType.label()}">Paid</td>
+            <td th:text="${a.tshirtSize} ?: '—'">M</td>
+            <td th:text="${a.badgePrinted} ? 'Printed' : 'Write by hand'" th:classappend="${!a.badgePrinted} ? 'text-warn'">Printed</td>
+            <td>
+                <form th:action="@{${base} + '/' + ${a.id} + '/check-in'}" method="post">
+                    <button type="submit" class="tick" th:classappend="${a.checkedIn} ? 'ticked'"
+                            th:attr="aria-label=${a.checkedIn} ? 'Undo check-in for ' + ${a.name} : 'Check in ' + ${a.name}"
+                            th:text="${a.checkedIn} ? '✓' : ''"></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

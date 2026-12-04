@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- Form fields. Used inside a form with th:object; `name` is the property. -->
+<div th:fragment="textField(name, label, type)" class="field" th:classappend="${#fields.hasErrors('__${name}__')} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <input th:type="${type}" th:field="*{__${name}__}" th:step="${type == 'number'} ? 'any'">
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
+</div>
+
+<div th:fragment="longField(name, label)" class="field wide" th:classappend="${#fields.hasErrors('__${name}__')} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <textarea th:field="*{__${name}__}" rows="4"></textarea>
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
+</div>
+
+<div th:fragment="choiceField(name, label, options)" class="field" th:classappend="${#fields.hasErrors('__${name}__')} ? 'has-error'">
+    <label th:for="${name}" th:text="${label}">Label</label>
+    <select th:field="*{__${name}__}">
+        <option th:each="o : ${options}" th:value="${o}" th:text="${o.label()}">Option</option>
+    </select>
+    <p class="error" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}">Error</p>
+</div>
+
+<div th:fragment="checkField(name, label)" class="field check">
+    <label><input type="checkbox" th:field="*{__${name}__}"> <span th:text="${label}">Label</span></label>
+</div>
+
+<!-- Save, cancel, and delete when editing. `listUrl` is the module's list. -->
+<div th:fragment="formActions(listUrl)" class="form-actions">
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a class="btn btn-secondary" th:href="@{${listUrl}}">Cancel</a>
+</div>
+
+<form th:fragment="deleteForm(url, what)" th:action="@{${url}}" method="post" class="delete-form"
+      th:attr="data-confirm='Delete ' + ${what} + '? This can\'t be undone.'">
+    <button type="submit" class="btn btn-danger">Delete</button>
+</form>
+
+<span th:fragment="badge(value, tone)" class="badge" th:classappend="'badge-' + ${tone}" th:text="${value.label()}">Status</span>
+</body>
+</html>

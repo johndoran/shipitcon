@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Sponsors</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/sponsors', b=${summary}">
+    <div class="page-head">
+        <div>
+            <h1>Sponsors</h1>
+            <p class="muted" th:text="${@fmt.eur(b.sponsorIncome())} + ' agreed · ' + ${@fmt.eur(b.sponsorPaid())} + ' paid · ' + ${@fmt.eur(b.sponsorPipeline())} + ' in the pipeline'">totals</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Sponsor</a>
+    </div>
+    <p class="alert" th:if="${merchMissing > 0}" th:text="${merchMissing} + ' agreed sponsors haven\'t told us what merch they\'re bringing.'">merch</p>
+    <p class="empty-state" th:if="${items.isEmpty()}">No sponsors yet. Add prospects as you approach them.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Sponsor</th><th>Tier</th><th>Status</th><th class="num">Amount</th><th class="num">Paid</th><th>Bringing</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
+            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Acme</a>
+                <span class="muted block" th:if="${s.contactName}" th:text="${s.contactName}">contact</span></td>
+            <td th:text="${s.tier.label()}">Gold</td>
+            <td><span class="badge" th:classappend="${s.status.committed()} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Agreed</span></td>
+            <td class="num" th:text="${@fmt.eur(s.amount)}">€5,000</td>
+            <td class="num" th:text="${@fmt.eur(s.amountPaid)}">€5,000</td>
+            <td class="notes" th:text="${s.merch} ?: '—'">Pens</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

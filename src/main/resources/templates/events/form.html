@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${event != null} ? 'Edit ' + ${event.name} : 'New edition'">Edition</title></head>
+<body>
+<div layout:fragment="content">
+    <h1 th:text="${event != null} ? 'Edit ' + ${event.name} : 'New edition'">New edition</h1>
+    <form th:action="${event != null} ? @{/events/{id}/edit(id=${event.id})} : @{/events/new}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('name', 'Name', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('city', 'City', 'text')}"></div>
+        <div th:replace="~{fragments :: textField('startsOn', 'First day', 'date')}"></div>
+        <div th:replace="~{fragments :: textField('endsOn', 'Last day (blank for one day)', 'date')}"></div>
+        <div th:replace="~{fragments :: textField('capacity', 'Capacity (people)', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('ticketPrice', 'Ticket price (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('speakerTarget', 'Speakers needed', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('theme', 'Theme', 'text')}"></div>
+        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${event != null} ? '/events/' + ${event.id} : '/events')}"></div>
+    </form>
+    <div th:if="${event != null}" class="danger-zone">
+        <h2>Delete this edition</h2>
+        <p class="muted">Deletes its tasks, venues and suppliers, speakers, schedule, budget, sponsors and registrations. Swag stock and lessons are kept.</p>
+        <form th:replace="~{fragments :: deleteForm('/events/' + ${event.id} + '/delete', ${event.name})}"></form>
+    </div>
+</div>
+</body>
+</html>

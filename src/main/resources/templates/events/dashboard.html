@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${event.name}">Dashboard</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id}, s=${status}">
+    <div class="page-head">
+        <div>
+            <h1 th:text="${event.name}">ShipItCon 2027</h1>
+            <p class="muted">
+                <span th:text="${@fmt.day(event.startsOn)}">Fri 3 Sep 2027</span><span th:if="${event.endsOn}" th:text="' to ' + ${@fmt.day(event.endsOn)}"></span><span th:if="${event.city}" th:text="' · ' + ${event.city}"></span><span th:if="${event.theme}" th:text="' · ' + ${event.theme}"></span>
+            </p>
+        </div>
+        <a class="btn btn-secondary" th:href="@{${base} + '/edit'}">Edit edition</a>
+    </div>
+
+    <p class="countdown" th:if="${s.daysToGo() > 0}"><strong th:text="${s.daysToGo()}">120</strong> days to go</p>
+    <p class="countdown" th:if="${s.daysToGo() == 0}"><strong>Today's the day.</strong></p>
+    <p class="countdown" th:if="${s.daysToGo() < 0}" th:text="'Ran ' + ${-s.daysToGo()} + ' days ago'">Ran 3 days ago</p>
+
+    <div class="tiles">
+        <a class="tile" th:href="@{${base} + '/tasks'}" th:classappend="${!s.overdue().isEmpty()} ? 'tile-warn'">
+            <span class="tile-label">Run-up</span>
+            <span class="tile-value" th:text="${s.overdue().size()}">2</span>
+            <span class="tile-note" th:text="'overdue · ' + ${s.tasksOpen()} + ' open'">overdue · 30 open</span>
+        </a>
+        <a class="tile" th:href="@{${base} + '/speakers'}">
+            <span class="tile-label">Speakers confirmed</span>
+            <span class="tile-value"><span th:text="${s.speakersConfirmed()}">6</span><small th:if="${s.speakerTarget()}" th:text="' / ' + ${s.speakerTarget()}"> / 12</small></span>
+            <span class="tile-note" th:text="${s.speakersInPipeline()} + ' in the pipeline'">4 in the pipeline</span>
+        </a>
+        <a class="tile" th:href="@{${base} + '/budget'}" th:classappend="${s.budget().net().signum() < 0} ? 'tile-warn'">
+            <span class="tile-label">Budget</span>
+            <span class="tile-value" th:text="${@fmt.eur(s.budget().net())}">€4,000</span>
+            <span class="tile-note" th:text="${s.budget().net().signum() < 0} ? 'short: costs over income' : 'ahead: income over costs'">ahead</span>
+        </a>
+        <a class="tile" th:href="@{${base} + '/attendees'}">
+            <span class="tile-label">Registered</span>
+            <span class="tile-value"><span th:text="${s.attendees()}">210</span><small th:if="${s.capacity()}" th:text="' / ' + ${s.capacity()}"> / 400</small></span>
+            <span class="tile-note" th:text="${s.badgesToWrite()} + ' badges not printed'">12 badges not printed</span>
+        </a>
+    </div>
+
+    <div class="grid-2">
+        <section class="card">
+            <h2>Overdue</h2>
+            <p class="empty-state" th:if="${s.overdue().isEmpty()}">Nothing overdue.</p>
+            <ul class="task-list" th:unless="${s.overdue().isEmpty()}">
+                <li th:each="t : ${s.overdue()}">
+                    <a th:href="@{${base} + '/tasks/' + ${t.id}}" th:text="${t.title}">Book the venue</a>
+                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} ? ' · ' + ${t.owner} : '')">due</span>
+                </li>
+            </ul>
+        </section>
+        <section class="card">
+            <h2 th:text="'Due in the next ' + ${s.dueSoonDays()} + ' days'">Due soon</h2>
+            <p class="empty-state" th:if="${s.dueSoon().isEmpty()}">
+                Nothing due soon.
+                <span th:if="${s.tasksOpen() == 0}">Add the standard run-up on <a th:href="@{${base} + '/tasks'}">Run-up</a>.</span>
+            </p>
+            <ul class="task-list" th:unless="${s.dueSoon().isEmpty()}">
+                <li th:each="t : ${s.dueSoon()}">
+                    <a th:href="@{${base} + '/tasks/' + ${t.id}}" th:text="${t.title}">Order swag</a>
+                    <span class="muted" th:text="${@fmt.day(t.dueOn)} + (${t.owner} ? ' · ' + ${t.owner} : '')">due</span>
+                </li>
+            </ul>
+        </section>
+    </div>
+
+    <section class="card">
+        <h2>Worth a look</h2>
+        <ul class="checklist">
+            <li th:classappend="${s.travelOutstanding() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/speakers'}" th:text="'Confirmed speakers with travel or hotel to book: ' + ${s.travelOutstanding()}">travel</a></li>
+            <li th:classappend="${s.scheduleProblems() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/schedule'}" th:text="'Problems on the schedule: ' + ${s.scheduleProblems()}">schedule</a></li>
+            <li th:classappend="${s.budget().outstanding().signum() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/budget'}" th:text="${@fmt.eur(s.budget().outstanding())} + ' committed and not yet paid'">outstanding</a></li>
+            <li><a th:href="@{${base} + '/sponsors'}" th:text="${@fmt.eur(s.budget().sponsorPipeline())} + ' of sponsorship still in the pipeline'">pipeline</a></li>
+            <li th:classappend="${s.swagLow() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/swag'}" th:text="'Swag running low: ' + ${s.swagLow()}">swag</a></li>
+            <li th:classappend="${s.openLessons() > 0} ? 'warn'">
+                <a th:href="@{${base} + '/lessons'}" th:text="'Lessons from past years to act on: ' + ${s.openLessons()}">lessons</a></li>
+            <li th:if="${s.thankYousOwed() > 0}" class="warn">
+                <a th:href="@{${base} + '/speakers'}" th:text="${s.thankYousOwed()} + ' speakers still to thank'">thanks</a></li>
+        </ul>
+        <p class="muted" th:unless="${s.tshirtSizes().isEmpty()}">
+            T-shirts:
+            <span th:each="e, i : ${s.tshirtSizes()}" th:text="${e.key} + ' ' + ${e.value} + (${i.last} ? '' : ', ')">M 10</span>
+        </p>
+    </section>
+</div>
+</body>
+</html>

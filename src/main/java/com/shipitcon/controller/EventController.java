@@ -1,0 +1,136 @@
+package com.shipitcon.controller;
+
+import com.shipitcon.entity.Event;
+import com.shipitcon.repository.EventRepository;
+import com.shipitcon.service.EventStatusService;
+import jakarta.validation.Valid;
+import org.springframework.beans.propertyeditors.StringTrimmerEditor;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.WebDataBinder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.InitBinder;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.time.Clock;
+import java.time.LocalDate;
+
+/** Editions: the home page picks one, each has a dashboard, and they're added and edited here. */
+@Controller
+public class EventController {
+
+    private final Events events;
+    private final EventRepository repository;
+    private final EventStatusService status;
+    private final Clock clock;
+
+    public EventController(Events events, EventRepository repository, EventStatusService status, Clock clock) {
+        this.events = events;
+        this.repository = repository;
+        this.status = status;
+        this.clock = clock;
+    }
+
+    @InitBinder("item")
+    void bind(WebDataBinder binder) {
+        binder.setDisallowedFields("id");
+        binder.registerCustomEditor(String.class, new StringTrimmerEditor(true));
+    }
+
+    /** Opens the next edition to come, or the latest; with none yet, the form to add the first. */
+    @GetMapping("/")
+    public String home() {
+        return Events.current(events.newestFirst(), LocalDate.now(clock))
+                .map(e -> "redirect:/events/" + e.getId())
+                .orElse("redirect:/events/new");
+    }
+
+    @GetMapping("/events")
+    public String list() {
+        return "events/list";
+    }
+
+    @GetMapping("/events/{eventId}")
+    public String dashboard(@PathVariable long eventId, Model model) {
+        Event event = events.get(eventId);
+        model.addAttribute("event", event);
+        model.addAttribute("module", "dashboard");
+        model.addAttribute("status", status.status(event));
+        return "events/dashboard";
+    }
+
+    @GetMapping("/events/new")
+    public String newEvent(Model model) {
+        Event event = new Event();
+        event.setName("ShipItCon " + LocalDate.now(clock).plusYears(1).getYear());
+        model.addAttribute("item", event);
+        return "events/form";
+    }
+
+    @GetMapping("/events/{eventId}/edit")
+    public String edit(@PathVariable long eventId, Model model) {
+        Event event = events.get(eventId);
+        model.addAttribute("item", event);
+        model.addAttribute("event", event);
+        model.addAttribute("module", "dashboard");
+        return "events/form";
+    }
+
+    @PostMapping("/events/new")
+    public String create(@Valid @ModelAttribute("item") Event item, BindingResult result, RedirectAttributes redirect) {
+        checkDates(item, result);
+        if (result.hasErrors()) {
+            return "events/form";
+        }
+        Event saved = repository.save(item);
+        redirect.addFlashAttribute("flash", "Saved. Next: add the standard run-up on Run-up.");
+        return "redirect:/events/" + saved.getId();
+    }
+
+    /** The form sends every field, so it's bound to a fresh row, checked, then copied onto the stored one. */
+    @PostMapping("/events/{eventId}/edit")
+    public String update(@PathVariable long eventId, @Valid @ModelAttribute("item") Event item, BindingResult result,
+                         RedirectAttributes redirect, Model model) {
+        Event stored = events.get(eventId);
+        model.addAttribute("event", stored);
+        model.addAttribute("module", "dashboard");
+        checkDates(item, result);
+        if (result.hasErrors()) {
+            return "events/form";
+        }
+        copy(item, stored);
+        repository.save(stored);
+        redirect.addFlashAttribute("flash", "Saved.");
+        return "redirect:/events/" + stored.getId();
+    }
+
+    @PostMapping("/events/{eventId}/delete")
+    public String delete(@PathVariable long eventId, RedirectAttributes redirect) {
+        Event event = events.get(eventId);
+        repository.delete(event);
+        redirect.addFlashAttribute("flash", "Deleted " + event.getName() + " and everything in it.");
+        return "redirect:/events";
+    }
+
+    private static void checkDates(Event item, BindingResult result) {
+        if (item.getEndsOn() != null && item.getStartsOn() != null && item.getEndsOn().isBefore(item.getStartsOn())) {
+            result.rejectValue("endsOn", "endsOn.beforeStart", "Can't end before it starts.");
+        }
+    }
+
+    private static void copy(Event from, Event to) {
+        to.setName(from.getName());
+        to.setStartsOn(from.getStartsOn());
+        to.setEndsOn(from.getEndsOn());
+        to.setCity(from.getCity());
+        to.setTheme(from.getTheme());
+        to.setCapacity(from.getCapacity());
+        to.setTicketPrice(from.getTicketPrice());
+        to.setSpeakerTarget(from.getSpeakerTarget());
+        to.setNotes(from.getNotes());
+    }
+}

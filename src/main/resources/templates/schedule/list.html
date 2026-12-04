@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Schedule</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/schedule'">
+    <div class="page-head">
+        <div>
+            <h1>Schedule</h1>
+            <p class="muted" th:text="${items.size()} + ' slots · ' + ${problems.size()} + ' with problems'">12 slots</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Slot</a>
+    </div>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nothing scheduled yet. Add doors opening, the talks, breaks and the close.</p>
+    <section class="card" th:each="d : ${days}">
+        <h2 th:text="${@fmt.day(d.key)}">Fri 3 Sep 2027</h2>
+        <table class="data-table">
+            <thead><tr><th>Time</th><th>What</th><th>Who</th><th>Room</th></tr></thead>
+            <tbody>
+            <tr th:each="slot : ${d.value}" th:classappend="${problems.containsKey(slot.id)} ? 'row-warn'">
+                <td class="nowrap" th:text="${#temporals.format(slot.startsAt, 'HH:mm')} + '–' + ${#temporals.format(slot.endsAt, 'HH:mm')}">09:00–09:30</td>
+                <td><a th:href="@{${base} + '/' + ${slot.id}}" th:text="${slot.title}">Opening keynote</a>
+                    <span class="badge badge-neutral" th:text="${slot.kind.label()}">Talk</span>
+                    <ul class="problems" th:if="${problems.containsKey(slot.id)}">
+                        <li th:each="p : ${problems.get(slot.id)}" th:text="${p}">Clash</li>
+                    </ul></td>
+                <td th:text="${slot.speaker} ? ${slot.speaker.name} : '—'">Ada</td>
+                <td th:text="${slot.room} ?: ${mainStage}">Main stage</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>

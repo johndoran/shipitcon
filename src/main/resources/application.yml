@@ -1,0 +1,40 @@
+spring:
+  datasource:
+    # No DB_URL (and no Heroku MySQL add-on): H2 in memory, gone when the app stops. Set DB_URL to keep data.
+    url: ${DB_URL:jdbc:h2:mem:shipitcon;MODE=MySQL;DB_CLOSE_DELAY=-1}
+    username: ${DB_USER:sa}
+    password: ${DB_PASSWORD:}
+    hikari:
+      maximum-pool-size: ${DB_POOL_SIZE:5}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: framework
+  error:
+    include-stacktrace: never
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        same-site: lax
+
+app:
+  # Google accounts allowed in, comma-separated emails (e.g. you, your EA, Tom). Nobody else can sign in.
+  people: ${SHIPITCON_PEOPLE:}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
+    client-secret: ${GOOGLE_CLIENT_SECRET:}
+  base-url: ${APP_BASE_URL:}
+  # Local only: a username/password sign-in for each of these, all with this password. Never set in production.
+  local-users: ${LOCAL_USERS:}
+  local-password: ${LOCAL_PASSWORD:}

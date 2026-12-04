@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Swag stock</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/swag'">
+    <div class="page-head">
+        <div>
+            <h1>Swag stock</h1>
+            <p class="muted">What's in the cupboard. Shared by every edition, so leave the year off anything you order.</p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Item</a>
+    </div>
+    <p class="empty-state" th:if="${items.isEmpty()}">Nothing in stock.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Item</th><th class="num">In stock</th><th class="num">Reorder below</th><th>Notes</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${items}" th:classappend="${s.low} ? 'row-warn'">
+            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Tote bag</a>
+                <span class="badge badge-warn" th:if="${s.low}">Running low</span></td>
+            <td class="num" th:text="${s.inStock}">72</td>
+            <td class="num" th:text="${s.reorderBelow} ?: '—'">50</td>
+            <td class="notes" th:text="${s.notes}">Notes</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

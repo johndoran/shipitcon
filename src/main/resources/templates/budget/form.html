@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit cost' : 'New cost'">Cost</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/budget'">
+    <h1 th:text="${item.id} ? 'Edit cost' : 'New cost'">Cost</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('description', 'What', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('category', 'Category', ${categories})}"></div>
+        <div th:replace="~{fragments :: textField('quoted', 'Quoted (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('committed', 'Committed (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: textField('paid', 'Paid (€)', 'number')}"></div>
+        <div th:replace="~{fragments :: longField('notes', 'Notes')}"></div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this cost')}"></form></th:block>
+</div>
+</body>
+</html>

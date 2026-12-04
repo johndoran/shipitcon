@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title th:text="${item.id} ? 'Edit slot' : 'New slot'">Slot</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/schedule'">
+    <h1 th:text="${item.id} ? 'Edit slot' : 'New slot'">Slot</h1>
+    <form th:action="@{${base} + '/' + (${item.id} ?: 'new')}" th:object="${item}" method="post" class="form-grid">
+        <div th:replace="~{fragments :: textField('title', 'What', 'text')}"></div>
+        <div th:replace="~{fragments :: choiceField('kind', 'Kind', ${kinds})}"></div>
+        <div th:replace="~{fragments :: textField('date', 'Day', 'date')}"></div>
+        <div th:replace="~{fragments :: textField('startsAt', 'Starts', 'time')}"></div>
+        <div th:replace="~{fragments :: textField('endsAt', 'Ends', 'time')}"></div>
+        <div th:replace="~{fragments :: textField('room', 'Room (blank: main stage)', 'text')}"></div>
+        <div class="field" th:classappend="${#fields.hasErrors('speaker')} ? 'has-error'">
+            <label for="speakerId">Speaker</label>
+            <select id="speakerId" name="speakerId">
+                <option value="">None</option>
+                <option th:each="s : ${speakers}" th:value="${s.id}" th:selected="${item.speaker != null and item.speaker.id == s.id}"
+                        th:text="${s.name} + (${s.confirmed} ? '' : ' (' + ${s.status.label()} + ')')">Ada</option>
+            </select>
+            <p class="error" th:if="${#fields.hasErrors('speaker')}" th:errors="*{speaker}">Error</p>
+        </div>
+        <div th:replace="~{fragments :: formActions(${base})}"></div>
+    </form>
+    <th:block th:if="${item.id}"><form th:replace="~{fragments :: deleteForm(${base} + '/' + ${item.id} + '/delete', 'this slot')}"></form></th:block>
+</div>
+</body>
+</html>

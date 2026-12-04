@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Budget</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/budget', b=${summary}">
+    <div class="page-head">
+        <h1>Budget</h1>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Cost</a>
+    </div>
+    <div class="tiles">
+        <div class="tile"><span class="tile-label">Expected costs</span><span class="tile-value" th:text="${@fmt.eur(b.expectedCost())}">€40,000</span>
+            <span class="tile-note" th:text="${@fmt.eur(b.paid())} + ' paid so far'">paid</span></div>
+        <div class="tile"><span class="tile-label">Income</span><span class="tile-value" th:text="${@fmt.eur(b.income())}">€45,000</span>
+            <span class="tile-note" th:text="'sponsors ' + ${@fmt.eur(b.sponsorIncome())} + ' · tickets ' + ${@fmt.eur(b.ticketIncome())}">split</span></div>
+        <div class="tile" th:classappend="${b.net().signum() < 0} ? 'tile-warn'"><span class="tile-label">Net</span><span class="tile-value" th:text="${@fmt.eur(b.net())}">€5,000</span>
+            <span class="tile-note" th:text="${@fmt.eur(b.sponsorPipeline())} + ' more in the sponsor pipeline'">pipeline</span></div>
+        <div class="tile"><span class="tile-label">Still to pay</span><span class="tile-value" th:text="${@fmt.eur(b.outstanding())}">€12,000</span>
+            <span class="tile-note">committed, not yet paid</span></div>
+    </div>
+    <details class="explain">
+        <summary>How these are worked out</summary>
+        <p>A cost is <strong>expected</strong> at what we've committed to, else what it was quoted at, and never less than what's been paid.
+            <strong>Income</strong> is sponsors who've said yes (agreed, invoiced or paid) plus paid tickets at the edition's ticket price
+            (<span th:text="${@fmt.eur(event.ticketPrice)}">€50</span> × <span th:text="${b.paidTickets()}">300</span> on Registration).
+            Sponsors still at prospect or contacted are the <strong>pipeline</strong>: shown, never counted.</p>
+    </details>
+    <section class="card" th:unless="${b.categories().isEmpty()}">
+        <h2>By category</h2>
+        <table class="data-table">
+            <thead><tr><th>Category</th><th class="num">Quoted</th><th class="num">Committed</th><th class="num">Paid</th><th class="num">Expected</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${b.categories()}">
+                <td th:text="${c.category().label()}">Venue</td>
+                <td class="num" th:text="${@fmt.eur(c.quoted())}">€</td>
+                <td class="num" th:text="${@fmt.eur(c.committed())}">€</td>
+                <td class="num" th:text="${@fmt.eur(c.paid())}">€</td>
+                <td class="num" th:text="${@fmt.eur(c.expected())}">€</td>
+            </tr>
+            </tbody>
+            <tfoot><tr><th>Total</th><th class="num" th:text="${@fmt.eur(b.quoted())}">€</th><th class="num" th:text="${@fmt.eur(b.committed())}">€</th>
+                <th class="num" th:text="${@fmt.eur(b.paid())}">€</th><th class="num" th:text="${@fmt.eur(b.expectedCost())}">€</th></tr></tfoot>
+        </table>
+    </section>
+    <p class="empty-state" th:if="${items.isEmpty()}">No costs yet. Add the venue, catering, AV, speaker travel, swag, printing, the speaker dinner and the after party as quotes come in.</p>
+    <section class="card" th:unless="${items.isEmpty()}">
+        <h2>Every cost</h2>
+        <table class="data-table">
+            <thead><tr><th>What</th><th>Category</th><th class="num">Quoted</th><th class="num">Committed</th><th class="num">Paid</th></tr></thead>
+            <tbody>
+            <tr th:each="l : ${items}">
+                <td><a th:href="@{${base} + '/' + ${l.id}}" th:text="${l.description}">Venue hire</a></td>
+                <td th:text="${l.category.label()}">Venue</td>
+                <td class="num" th:text="${@fmt.eur(l.quoted)}">€</td>
+                <td class="num" th:text="${@fmt.eur(l.committed)}">€</td>
+                <td class="num" th:text="${@fmt.eur(l.paid)}">€</td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+</div>
+</body>
+</html>

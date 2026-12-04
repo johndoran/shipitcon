@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/default}">
+<head><title>Speakers</title></head>
+<body>
+<div layout:fragment="content" th:with="base='/events/' + ${event.id} + '/speakers'">
+    <div class="page-head">
+        <div>
+            <h1>Speakers</h1>
+            <p class="muted">
+                <span th:each="c, i : ${counts}" th:if="${c.value > 0}" th:text="${c.value} + ' ' + ${#strings.toLowerCase(c.key.label())} + ' · '">3 confirmed · </span>
+                <span th:if="${event.speakerTarget}" th:text="${event.speakerTarget} + ' needed'">12 needed</span>
+            </p>
+        </div>
+        <a class="btn btn-primary" th:href="@{${base} + '/new'}">+ Speaker</a>
+    </div>
+    <p class="alert" th:if="${travelOutstanding > 0}" th:text="${travelOutstanding} + ' confirmed speakers still need travel or a hotel booked.'">travel</p>
+    <p class="empty-state" th:if="${items.isEmpty()}">No speakers yet. Add the people you'd love to hear from as ideas, and move them along as you invite them.</p>
+    <table class="data-table" th:unless="${items.isEmpty()}">
+        <thead><tr><th>Speaker</th><th>Talk</th><th>Status</th><th>Travel</th><th>Hotel</th><th>Arriving</th><th>Thanked</th></tr></thead>
+        <tbody>
+        <tr th:each="s : ${items}" th:classappend="${s.status.name() == 'DECLINED'} ? 'row-done'">
+            <td><a th:href="@{${base} + '/' + ${s.id}}" th:text="${s.name}">Ada</a>
+                <span class="muted block" th:if="${s.company}" th:text="${s.company}">Company</span></td>
+            <td th:text="${s.talkTitle} ?: '—'">Talk</td>
+            <td><span class="badge" th:classappend="${s.confirmed} ? 'badge-good' : 'badge-neutral'" th:text="${s.status.label()}">Confirmed</span></td>
+            <td th:text="${!s.travelNeeded} ? 'Local' : (${s.travelBooked} ? 'Booked' : 'To book')" th:classappend="${s.travelNeeded and !s.travelBooked} ? 'text-warn'">Booked</td>
+            <td th:text="${!s.travelNeeded} ? '—' : (${s.hotelBooked} ? 'Booked' : 'To book')" th:classappend="${s.travelNeeded and !s.hotelBooked} ? 'text-warn'">Booked</td>
+            <td th:text="${s.arrival} ?: '—'">9:00</td>
+            <td th:text="${s.thankYouSent} ? 'Yes' : '—'">Yes</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>
