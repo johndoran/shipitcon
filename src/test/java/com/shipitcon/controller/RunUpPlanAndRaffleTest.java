@@ -132,7 +132,9 @@ class RunUpPlanAndRaffleTest {
         assertThat(RunUp.STARTING.milestones()).extracting(RunUp.Milestone::title).contains(
                 "Add each sponsor as they sign, with their level and any named sponsorship",
                 "Add each sponsor's package and put someone on every benefit",
-                "Pick and order speaker gifts");
+                "Pick and order speaker gifts",
+                "Book the speaker dinner", "Book the after-party venue", "Invite the speakers to the dinner")
+                .doesNotContain("Book the speaker dinner and after-party venues");
     }
 
     @Test
