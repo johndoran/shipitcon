@@ -134,6 +134,11 @@ class AppTest {
                 .andExpect(redirectedUrlPattern("/events/*"));
         Event added = events.findAll().stream().filter(e -> e.getName().equals("ShipItCon 2028")).findFirst().orElseThrow();
         assertThat(added.getCity()).isEqualTo("Dublin");
+        // A new event comes with the standard run-up, choosing the date and booking the venue first
+        List<Task> runUp = tasks.findByEventId(added.getId(), org.springframework.data.domain.Sort.by("dueOn"));
+        assertThat(runUp).hasSize(RunUp.STARTING.milestones().size());
+        assertThat(runUp).extracting(Task::getTitle).startsWith("Set the date and the budget", "Shortlist and book the main venue");
+        assertThat(runUp.get(0).getDueOn()).isEqualTo(LocalDate.of(2028, 9, 1).minusDays(300));
 
         mvc.perform(form("/events/" + added.getId() + "/edit").param("name", "ShipItCon 2028").param("startsOn", "2028-09-02").param("city", "Dublin"))
                 .andExpect(redirectedUrl("/events/" + added.getId()));

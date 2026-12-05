@@ -1,6 +1,9 @@
 package com.shipitcon.controller;
 
 import com.shipitcon.entity.Event;
+import com.shipitcon.entity.Task;
+import com.shipitcon.repository.TaskRepository;
+import com.shipitcon.service.RunUpPlan;
 import com.shipitcon.repository.EventRepository;
 import com.shipitcon.service.EventStatusService;
 import jakarta.validation.Valid;
@@ -18,6 +21,7 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 /** Events: the home page picks one, each has a dashboard, and they're added and edited here. */
 @Controller
@@ -27,12 +31,17 @@ public class EventController {
     private final EventRepository repository;
     private final EventStatusService status;
     private final Clock clock;
+    private final RunUpPlan plan;
+    private final TaskRepository tasks;
 
-    public EventController(Events events, EventRepository repository, EventStatusService status, Clock clock) {
+    public EventController(Events events, EventRepository repository, EventStatusService status, Clock clock,
+                           RunUpPlan plan, TaskRepository tasks) {
         this.events = events;
         this.repository = repository;
         this.status = status;
         this.clock = clock;
+        this.plan = plan;
+        this.tasks = tasks;
     }
 
     @InitBinder("item")
@@ -92,7 +101,10 @@ public class EventController {
             return "events/form";
         }
         Event saved = repository.save(item);
-        redirect.addFlashAttribute("flash", "Saved. Next: add the standard run-up on Run-up.");
+        // Every new event starts with the standard run-up (choosing the date, booking the venue…), so nothing is missed
+        List<Task> runUp = plan.current().missingTasks(saved, List.of());
+        tasks.saveAll(runUp);
+        redirect.addFlashAttribute("flash", "Saved, with the " + runUp.size() + " tasks of the standard run-up. Check who's on each on Run-up.");
         return "redirect:/events/" + saved.getId();
     }
 
