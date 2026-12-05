@@ -128,6 +128,28 @@ class RunUpPlanAndRaffleTest {
     }
 
     @Test
+    void theStartingPlanHasSponsorAndSpeakerGiftSteps() {
+        assertThat(RunUp.STARTING.milestones()).extracting(RunUp.Milestone::title).contains(
+                "Add each sponsor as they sign, with their level and any named sponsorship",
+                "Add each sponsor's package and put someone on every benefit",
+                "Pick and order speaker gifts");
+    }
+
+    @Test
+    void aStepCanBeRemovedFromThePlanPageWithoutTouchingEventsThatHaveIt() throws Exception {
+        RunUpStep gifts = step("Pick and order speaker gifts");
+        mvc.perform(form(base() + "/tasks/run-up")).andExpect(status().is3xxRedirection());
+        mvc.perform(get(base() + "/plan")).andExpect(content().string(containsString(base() + "/plan/" + gifts.getId() + "/delete")));
+
+        mvc.perform(form(base() + "/plan/" + gifts.getId() + "/delete")).andExpect(redirectedUrl(base() + "/plan"));
+
+        assertThat(steps.findById(gifts.getId())).isEmpty();
+        mvc.perform(get(base() + "/plan")).andExpect(content().string(not(containsString("Pick and order speaker gifts"))));
+        assertThat(tasks.findAll()).filteredOn(t -> t.getEvent().getId().equals(event.getId()))
+                .extracting(Task::getTitle).contains("Pick and order speaker gifts");
+    }
+
+    @Test
     void aStepNeedsATitleAndASensibleDay() throws Exception {
         long before = steps.count();
         mvc.perform(form(base() + "/plan/new").param("title", "").param("area", "GENERAL").param("daysBefore", "7"))

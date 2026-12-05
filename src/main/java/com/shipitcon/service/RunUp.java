@@ -14,7 +14,7 @@ import java.util.stream.Collectors;
 
 /**
  * A run-up plan: what has to happen, how many days before the first day, and who usually does it. The plan in use is
- * edited in the app ({@code run_up_step}, the Run-up plan page); {@link #STARTING} is what changeset 008 put there.
+ * edited in the app ({@code run_up_step}, the Run-up plan page); {@link #STARTING} is what changesets 008 and 010 put there.
  * "Add the standard run-up" turns the steps into tasks dated from the event's start, given to the step's person,
  * skipping any whose title the event already has, so pressing it twice (or after the plan changes) never duplicates.
  * Several come straight from the 2022 lessons (speaker point of contact, blank badge cards, sizes, no year on swag). Pure.
@@ -35,6 +35,7 @@ public record RunUp(List<Milestone> milestones) {
             new Milestone("Send sponsorship packages to prospects", Area.SPONSORS, 240),
             new Milestone("Invite keynote speakers", Area.SPEAKERS, 210),
             new Milestone("Put tickets on sale", Area.REGISTRATION, 180),
+            new Milestone("Add each sponsor as they sign, with their level and any named sponsorship", Area.SPONSORS, 180),
             new Milestone("Book AV, catering and the photographer", Area.VENUE, 150),
             new Milestone("Pick this year's charity and ask them to take part", Area.CHARITY, 150),
             new Milestone("Close the call for papers", Area.SPEAKERS, 120),
@@ -42,9 +43,11 @@ public record RunUp(List<Milestone> milestones) {
             new Milestone("Book speaker travel and hotels", Area.SPEAKERS, 90),
             new Milestone("Ask sponsors and local businesses for raffle prizes", Area.RAFFLE, 90),
             new Milestone("Publish the schedule", Area.SCHEDULE, 90),
+            new Milestone("Add each sponsor's package and put someone on every benefit", Area.SPONSORS, 80),
             new Milestone("Book the speaker dinner and after-party venues", Area.VENUE, 75),
             new Milestone("Order swag: full range of T-shirt sizes, pens, big stickers, no year on it", Area.SWAG, 60),
             new Milestone("Get each sponsor's list of merch and leaflets", Area.SPONSORS, 45),
+            new Milestone("Pick and order speaker gifts", Area.SPEAKERS, 45),
             new Milestone("Send speakers arrival details: where to check in, when to come, a contact number", Area.SPEAKERS, 30),
             new Milestone("Chase promised raffle prizes and get them in hand", Area.RAFFLE, 21),
             new Milestone("Recruit volunteers, including one to look after speakers", Area.REGISTRATION, 21),
@@ -60,7 +63,7 @@ public record RunUp(List<Milestone> milestones) {
             new Milestone("Send the charity what we raised, and thank the raffle donors", Area.CHARITY, -14)
     );
 
-    /** What changeset 008 seeded; {@code RunUpPlanTest} pins that the two agree. */
+    /** What changesets 008 and 010 seeded; {@code RunUpPlanTest} pins that the two agree. */
     public static final RunUp STARTING = new RunUp(MILESTONES);
 
     /** From the stored steps, in their order. */
