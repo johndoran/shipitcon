@@ -33,8 +33,14 @@ public class Team {
 
     @Transactional
     public Optional<String> add(String username, String displayName, String password) {
+        return add(username, displayName, password, null);
+    }
+
+    @Transactional
+    public Optional<String> add(String username, String displayName, String password, String email) {
         Optional<String> problem = TeamRules.usernameProblem(username)
-                .or(() -> TeamRules.passwordProblem(password));
+                .or(() -> TeamRules.passwordProblem(password))
+                .or(() -> TeamRules.emailProblem(email));
         if (problem.isPresent()) {
             return problem;
         }
@@ -46,6 +52,7 @@ public class Team {
         organiser.setUsername(name);
         organiser.setDisplayName(displayName == null || displayName.isBlank() ? name : displayName.trim());
         organiser.setPasswordHash(encoder.encode(password));
+        organiser.setEmail(TeamRules.normaliseEmail(email));
         repository.save(organiser);
         return Optional.empty();
     }
@@ -61,6 +68,21 @@ public class Team {
             return Optional.of("That person has been removed.");
         }
         organiser.get().setPasswordHash(encoder.encode(password));
+        return Optional.empty();
+    }
+
+    /** Sets (or, when blank, clears) where their reminders go. */
+    @Transactional
+    public Optional<String> setEmail(long id, String email) {
+        Optional<String> problem = TeamRules.emailProblem(email);
+        if (problem.isPresent()) {
+            return problem;
+        }
+        Optional<Organiser> organiser = repository.findById(id);
+        if (organiser.isEmpty()) {
+            return Optional.of("That person has been removed.");
+        }
+        organiser.get().setEmail(TeamRules.normaliseEmail(email));
         return Optional.empty();
     }
 

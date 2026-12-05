@@ -10,6 +10,8 @@ import java.util.regex.Pattern;
  * <li>Usernames are lower-cased and trimmed, then 2–50 of a–z, 0–9, dot, dash, underscore.
  * Sign-in lower-cases what's typed the same way, so "John" and "john" are one person.</li>
  * <li>Passwords are at least {@link #MIN_PASSWORD} characters. No other rules: length is what matters.</li>
+ * <li>An email is optional. When given it's trimmed and must look like one address: something@something.tld, no
+ * spaces, at most 254 characters. Case is kept.</li>
  * </ul>
  */
 public final class TeamRules {
@@ -17,6 +19,7 @@ public final class TeamRules {
     public static final int MIN_PASSWORD = 10;
     public static final int MAX_PASSWORD = 200;
     private static final Pattern USERNAME = Pattern.compile("[a-z0-9._-]{2,50}");
+    private static final Pattern EMAIL = Pattern.compile("[^\\s@,;<>]+@[^\\s@,;<>]+\\.[^\\s@,;<>.]+");
 
     private TeamRules() {
     }
@@ -40,5 +43,21 @@ public final class TeamRules {
             return Optional.of("At most " + MAX_PASSWORD + " characters.");
         }
         return Optional.empty();
+    }
+
+    /** The email to store: trimmed, or null when blank. */
+    public static String normaliseEmail(String raw) {
+        return raw == null || raw.isBlank() ? null : raw.trim();
+    }
+
+    /** Why the email can't be used, or empty if it can (blank is fine: no email). */
+    public static Optional<String> emailProblem(String raw) {
+        String email = normaliseEmail(raw);
+        if (email == null) {
+            return Optional.empty();
+        }
+        return email.length() <= 254 && EMAIL.matcher(email).matches()
+                ? Optional.empty()
+                : Optional.of("That doesn't look like an email address.");
     }
 }

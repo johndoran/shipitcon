@@ -23,7 +23,7 @@ import java.util.Set;
  * <li><b>Tagged</b>: an @username of theirs appeared in the notes. Someone given it and tagged in the same save
  * hears once, as given.</li>
  * </ul>
- * Tags of usernames nobody has are ignored. Inbox only for now; email or Slack would hang off {@link #send}.
+ * Tags of usernames nobody has are ignored. Each line is also emailed to them when email is set up ({@link Mailer}).
  */
 @Service
 public class Notifications {
@@ -43,11 +43,13 @@ public class Notifications {
     private final NotificationRepository repository;
     private final OrganiserRepository organisers;
     private final Clock clock;
+    private final Mailer mailer;
 
-    public Notifications(NotificationRepository repository, OrganiserRepository organisers, Clock clock) {
+    public Notifications(NotificationRepository repository, OrganiserRepository organisers, Clock clock, Mailer mailer) {
         this.repository = repository;
         this.organisers = organisers;
         this.clock = clock;
+        this.mailer = mailer;
     }
 
     /**
@@ -90,6 +92,9 @@ public class Notifications {
         n.setLink(link);
         n.setCreatedAt(LocalDateTime.now(clock));
         repository.save(n);
+        String url = mailer.link(link);
+        mailer.send(to, "ShipItCon: " + n.getMessage(), "Hi " + to.getDisplayName() + ",\n\n" + n.getMessage()
+                + (event == null ? "" : "\n(" + event.getName() + ")") + (url == null ? "" : "\n\n" + url) + "\n");
     }
 
     /** The words around the tag, at most 120 characters, so the inbox line says what it's about. */

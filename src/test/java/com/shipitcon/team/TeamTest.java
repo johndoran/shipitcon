@@ -107,15 +107,16 @@ class TeamTest {
 
     @Test
     void theFirstOrganiserComesFromAdminSettingsOnlyWhileThereAreNone() throws Exception {
-        new FirstOrganiser(team, new AppProperties("someone-else", "another password")).run(null);
+        new FirstOrganiser(team, new AppProperties("someone-else", "another password", null, null, null)).run(null);
         assertThat(organisers.findByUsername("someone-else")).isEmpty();
 
         organisers.deleteAll();
-        new FirstOrganiser(team, new AppProperties(null, null)).run(null);
+        new FirstOrganiser(team, new AppProperties(null, null, null, null, null)).run(null);
         assertThat(organisers.count()).isZero();
         mvc.perform(get("/login")).andExpect(content().string(containsString("Nobody can sign in yet")));
 
-        new FirstOrganiser(team, new AppProperties(" Admin ", "first password here")).run(null);
+        new FirstOrganiser(team, new AppProperties(" Admin ", "first password here", " admin@phorest.com ", null, null)).run(null);
         mvc.perform(formLogin("/login").user("admin").password("first password here")).andExpect(authenticated());
+        assertThat(organisers.findByUsername("admin").orElseThrow().getEmail()).isEqualTo("admin@phorest.com");
     }
 }

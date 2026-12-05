@@ -44,7 +44,9 @@ The stack is copied from `phorest/xmas-moist-maker-index`:
   - **"Who's on it" is an `Organiser`**, not text: entities implementing `Owned` have an EAGER `owner`, sent from the form as `ownerId` (`fragments :: ownerField`) and resolved in `CrudController.pickOwner`; `owner` is never bound directly.
   - `Mentions` (pure) finds @username tags; not after a letter, digit, dot or @, so emails never tag.
   - `Notifications.afterSave` runs after every module save: it tells a new owner ("<who> put you on <what>") and anyone newly tagged in the notes, never the person saving, once each, ignoring unknown names. "Before" is captured when the row is loaded, before the form binds onto it. `EventScoped.describe()` names the row in the message.
-  - The inbox is in-app only. Email or Slack would hang off `Notifications.send`.
+  - Every inbox line is also emailed (`Mailer`) to anyone with an `organiser.email` (set on Team, or `ADMIN_EMAIL` for the first person). `Mailer` is ready only when SMTP (`SPRING_MAIL_HOST` etc., Spring Boot's own variables) and `MAIL_FROM` are set; otherwise, and for anyone with no email, it does nothing. It sends after the commit, and a failed send is logged, never failing the save. Links need `APP_URL`.
+  - `ReminderJob`: weekday mornings at 8 Dublin (`REMINDERS_CRON`, `-` turns it off; off in tests), each person with an email gets one email of their things that are late or due within 7 days, across events not finished more than 30 days ago. `Reminders` (pure) picks the Timeline entries (narrowed with `Who`) and writes the email. Team has **Send today's reminders now**.
+  - Emails must pass `TeamRules.emailProblem`: one address, trimmed, case kept, blank means none.
 - The speaker dinner is two controllers on `/events/{id}/dinner`: `DinnerController` (the guest list, a normal module) and `DinnerDetailsController` (`/details` for the one `speaker_dinner` row, `/invite-speakers`). A guest's `speakerId` must be one of this event's speakers.
 - `templates/fragments.html`: the form-field fragments. Don't name a fragment after an HTML tag (`input`, `select`); Thymeleaf reads that as a markup selector.
 

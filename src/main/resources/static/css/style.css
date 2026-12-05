@@ -241,3 +241,4 @@ fieldset.field { border: 1px solid var(--color-border); border-radius: var(--rad
 .who-filter{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem;margin:0 0 1rem}
 .raffle-setup{margin-bottom:1.5rem}
 .nowrap{white-space:nowrap}
+.inline-form input[type=email] { max-width: 16rem; }

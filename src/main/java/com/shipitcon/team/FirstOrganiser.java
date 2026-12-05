@@ -12,7 +12,7 @@ import java.util.Optional;
 
 /**
  * On a fresh database nobody can sign in, so the first organiser comes from {@code ADMIN_USERNAME} and
- * {@code ADMIN_PASSWORD}. Only while there are no organisers: once there are, the variables do nothing and can be
+ * {@code ADMIN_PASSWORD} (and, optionally, {@code ADMIN_EMAIL}). Only while there are no organisers: once there are, the variables do nothing and can be
  * unset, and changing them never resets anyone's password.
  */
 @Component
@@ -40,7 +40,7 @@ public class FirstOrganiser implements ApplicationRunner {
             log.warn("No organisers yet and ADMIN_USERNAME/ADMIN_PASSWORD aren't set: nobody can sign in");
             return;
         }
-        Optional<String> problem = team.add(username, username, password);
+        Optional<String> problem = team.add(username, username, password, properties.adminEmail());
         problem.ifPresentOrElse(
                 p -> log.warn("Couldn't create the first organiser from ADMIN_USERNAME/ADMIN_PASSWORD: {}", p),
                 () -> log.info("Created the first organiser, {}", TeamRules.normaliseUsername(username)));

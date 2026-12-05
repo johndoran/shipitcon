@@ -7,13 +7,21 @@
     <h1>Team</h1>
     <p class="muted">Everyone here can sign in and change anything, including each other's passwords.</p>
     <p class="alert" role="alert" th:if="${problem}" th:text="${problem}">Problem</p>
+    <p class="alert" th:unless="${emailReady}">Email isn't set up on this server yet, so reminders only show in the inbox. Set SPRING_MAIL_HOST, SPRING_MAIL_USERNAME, SPRING_MAIL_PASSWORD and MAIL_FROM (and APP_URL for links), then restart. Add everyone's email below now and they'll start getting them.</p>
     <section class="card">
         <table class="data-table">
-            <thead><tr><th>Name</th><th>Username</th><th>New password</th><th></th></tr></thead>
+            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>New password</th><th></th></tr></thead>
             <tbody>
             <tr th:each="p : ${people}">
                 <td th:text="${p.displayName}">John</td>
                 <td th:text="${p.username}">john</td>
+                <td>
+                    <form th:action="@{/team/{id}/email(id=${p.id})}" method="post" class="inline-form">
+                        <label class="visually-hidden" th:for="'em-' + ${p.id}" th:text="'Email for ' + ${p.displayName}">Email</label>
+                        <input th:id="'em-' + ${p.id}" name="email" type="email" autocomplete="off" th:value="${p.email}" placeholder="name@phorest.com">
+                        <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+                    </form>
+                </td>
                 <td>
                     <form th:action="@{/team/{id}/password(id=${p.id})}" method="post" class="inline-form">
                         <label class="visually-hidden" th:for="'pw-' + ${p.id}" th:text="'New password for ' + ${p.displayName}">New password</label>
@@ -34,10 +42,19 @@
         </table>
     </section>
     <section class="card">
+        <h2>Reminder emails</h2>
+        <p class="muted">Weekday mornings at 8, everyone with an email gets what's theirs and late, or due in the next week, across every event. Things they're given or tagged on are emailed straight away too.</p>
+        <form th:action="@{/team/send-reminders}" method="post">
+            <button type="submit" class="btn btn-secondary" th:disabled="${!emailReady}">Send today's reminders now</button>
+        </form>
+    </section>
+    <section class="card">
         <h2>Add someone</h2>
         <form th:action="@{/team}" method="post" class="form-grid">
             <div class="field"><label for="username">Username</label><input id="username" name="username" required autocapitalize="none" autocomplete="off"></div>
             <div class="field"><label for="displayName">Name</label><input id="displayName" name="displayName"></div>
+            <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="off">
+                <small class="muted">For reminders. Optional.</small></div>
             <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" autocomplete="new-password" required th:attr="minlength=${minPassword}">
                 <small class="muted" th:text="'At least ' + ${minPassword} + ' characters.'">At least 10 characters.</small></div>
             <div class="form-actions"><button type="submit" class="btn btn-primary">Add</button></div>

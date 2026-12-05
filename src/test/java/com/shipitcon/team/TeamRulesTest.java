@@ -41,4 +41,31 @@ class TeamRulesTest {
         assertThat(TeamRules.passwordProblem("x".repeat(TeamRules.MAX_PASSWORD))).isEmpty();
         assertThat(TeamRules.passwordProblem("x".repeat(TeamRules.MAX_PASSWORD + 1))).isPresent();
     }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"john@phorest.com", " tom.smith+shipit@example.co.uk ", "EA@Phorest.com"})
+    void anEmailThatLooksLikeOneIsFine(String email) {
+        org.assertj.core.api.Assertions.assertThat(TeamRules.emailProblem(email)).isEmpty();
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"john", "john@", "@phorest.com", "john@phorest", "john @phorest.com",
+            "a@b.com, c@d.com", "john@phorest.com;", "john@@phorest.com", "John <john@phorest.com>", "john@phorest."})
+    void anythingElseIsNot(String email) {
+        org.assertj.core.api.Assertions.assertThat(TeamRules.emailProblem(email)).hasValue("That doesn't look like an email address.");
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.NullAndEmptySource
+    @org.junit.jupiter.params.provider.ValueSource(strings = {"   "})
+    void noEmailIsFineAndStoredAsNone(String email) {
+        org.assertj.core.api.Assertions.assertThat(TeamRules.emailProblem(email)).isEmpty();
+        org.assertj.core.api.Assertions.assertThat(TeamRules.normaliseEmail(email)).isNull();
+    }
+
+    @org.junit.jupiter.api.Test
+    void anEmailIsTrimmedButKeepsItsCase() {
+        org.assertj.core.api.Assertions.assertThat(TeamRules.normaliseEmail(" EA@Phorest.com ")).isEqualTo("EA@Phorest.com");
+        org.assertj.core.api.Assertions.assertThat(TeamRules.emailProblem("a".repeat(250) + "@x.io")).isPresent();
+    }
 }

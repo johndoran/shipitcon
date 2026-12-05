@@ -131,9 +131,9 @@ public class DataSeeder implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args) {
         if (team.isEmpty()) {
-            team.add("john", "John", PASSWORD);
-            team.add("ea", "EA", PASSWORD);
-            team.add("tom", "Tom", PASSWORD);
+            team.add("john", "John", PASSWORD, "john@example.com");
+            team.add("ea", "EA", PASSWORD, "ea@example.com");
+            team.add("tom", "Tom", PASSWORD, "tom@example.com");
         }
         if (events.count() > 0) {
             return;

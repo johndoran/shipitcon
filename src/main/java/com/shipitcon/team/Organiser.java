@@ -22,4 +22,7 @@ public class Organiser {
     private String displayName;
 
     private String passwordHash;
+
+    /** Where reminders go. Optional. */
+    private String email;
 }
